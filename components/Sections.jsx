@@ -134,7 +134,11 @@ export function Contacts() {
         </div>
         <div className="contact-grid" data-stagger>
           <a className="c-card" href={`tel:${SITE.phone}`}><small>Телефон менеджера</small><b>{SITE.phoneLabel}</b></a>
-          <a className="c-card" href={`https://t.me/${SITE.telegram}`} target="_blank" rel="noopener noreferrer"><small>Telegram</small><b>@{SITE.telegram}</b></a>
+          <div className="c-card">
+            <small>Telegram</small>
+            <a href={`https://t.me/${SITE.telegram}`} target="_blank" rel="noopener noreferrer"><b>@{SITE.telegram}</b></a>
+            <a href="https://t.me/NikitaAmerika" target="_blank" rel="noopener noreferrer"><b>@NikitaAmerika</b></a>
+          </div>
           <a className="c-card" href={`mailto:${SITE.email}`}><small>Email</small><b>{SITE.email}</b></a>
           <div className="c-card"><small>Офіс</small><b>{SITE.address}</b></div>
           <div className="c-card"><small>Графік роботи</small><b>Пн–Сб 10:00–19:00</b><span>Неділя — вихідний</span></div>
