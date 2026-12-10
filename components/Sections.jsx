@@ -127,6 +127,11 @@ export function Contacts() {
             <a className="btn" href="https://t.me/NikitaAmerika" target="_blank" rel="noopener noreferrer">Написати в Telegram</a>
           </div>
         </div>
+        <div className="us-ops" data-reveal>
+          <b>Ми є і в Америці, і в Україні</b>
+          <p>Операції в США: <a href={`${BASE}/company/`}>URBAN AUTO LLC</a> (Флорида, США)</p>
+          <p>Офіс в Україні: {SITE.address}</p>
+        </div>
         <div className="contact-grid" data-stagger>
           <a className="c-card" href={`tel:${SITE.phone}`}><small>Телефон менеджера</small><b>{SITE.phoneLabel}</b></a>
           <a className="c-card" href={`https://t.me/${SITE.telegram}`} target="_blank" rel="noopener noreferrer"><small>Telegram</small><b>@{SITE.telegram}</b></a>
@@ -158,6 +163,12 @@ export function Footer() {
           <a href={`tel:${SITE.phone}`}>{SITE.phoneLabel}</a>
         </div>
         <span>© {new Date().getFullYear()} Urban Auto · Пригін авто під ключ</span>
+        <p className="footer-legal">
+          URBAN AUTO LLC · Florida limited liability company, document No. L26000221967 ·{' '}
+          7901 4th St N, Ste 300, St. Petersburg, FL 33702, USA ·{' '}
+          <a href="mailto:info@urban-auto.com.ua">info@urban-auto.com.ua</a> ·{' '}
+          <a href={`${BASE}/company/`}>Company info</a>
+        </p>
       </div>
     </footer>
   );

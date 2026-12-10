@@ -1,4 +1,4 @@
-import './globals.css';
+import '../globals.css';
 import { Space_Grotesk, Manrope } from 'next/font/google';
 import { SITE_URL, TITLE, DESCRIPTION } from '@/lib/seo';
 
