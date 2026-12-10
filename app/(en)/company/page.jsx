@@ -45,7 +45,7 @@ export default function Page() {
           <ul>
             <li>Email: <a href="mailto:info@urban-auto.com.ua">info@urban-auto.com.ua</a></li>
             <li>Phone: <a href="tel:+380664951570">+380 66 495 15 70</a></li>
-            <li>Telegram: <a href="https://t.me/IvanUrbanAuto" target="_blank" rel="noopener noreferrer">@IvanUrbanAuto</a></li>
+            <li>Telegram: <a href="https://t.me/NikitaAmerika" target="_blank" rel="noopener noreferrer">@NikitaAmerika</a></li>
           </ul>
         </div>
       </main>

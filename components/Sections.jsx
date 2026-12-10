@@ -63,7 +63,7 @@ export function SeoText() {
         <div className="seo-text" data-reveal>
           <p>Urban Auto приганяє авто зі США та Європи під ключ: підбираємо лот на аукціонах Copart та IAAI, перевіряємо історію за VIN, визначаємо безпечну ставку, організовуємо доставку й розмитнення, а за потреби відновлюємо авто у власній команді ремонту. Ви отримуєте готовий автомобіль в Україні й допомогу з постановкою на облік.</p>
           <p>Купити авто з Америки чи з Європи вигідніше, коли всі витрати відомі наперед. Тому ми працюємо за договором, узгоджуємо платежі до їх появи, а орієнтовний бюджет можна порахувати в калькуляторі ще до ставки на аукціоні. Середній термін пригону авто — 65–85 днів залежно від аукціону, порту та маршруту.</p>
-          <p>Працюємо з бензиновими, дизельними та гібридними авто, а також з електромобілями (Tesla, Ford Mustang Mach-E, Nissan Ariya, Volkswagen ID.4 та інші). Офіс у Києві: Кловський узвіз, 7А, телефон {SITE.phoneLabel}.</p>
+          <p>Працюємо з бензиновими, дизельними та гібридними авто, а також з електромобілями. Офіс у Києві: Кловський узвіз, 7А, телефон {SITE.phoneLabel}.</p>
         </div>
       </div>
     </section>
@@ -134,11 +134,7 @@ export function Contacts() {
         </div>
         <div className="contact-grid" data-stagger>
           <a className="c-card" href={`tel:${SITE.phone}`}><small>Телефон менеджера</small><b>{SITE.phoneLabel}</b></a>
-          <div className="c-card">
-            <small>Telegram</small>
-            <a href={`https://t.me/${SITE.telegram}`} target="_blank" rel="noopener noreferrer"><b>@{SITE.telegram}</b></a>
-            <a href="https://t.me/NikitaAmerika" target="_blank" rel="noopener noreferrer"><b>@NikitaAmerika</b></a>
-          </div>
+          <a className="c-card" href={`https://t.me/${SITE.telegram}`} target="_blank" rel="noopener noreferrer"><small>Telegram</small><b>@{SITE.telegram}</b></a>
           <a className="c-card" href={`mailto:${SITE.email}`}><small>Email</small><b>{SITE.email}</b></a>
           <div className="c-card"><small>Офіс</small><b>{SITE.address}</b></div>
           <div className="c-card"><small>Графік роботи</small><b>Пн–Сб 10:00–19:00</b><span>Неділя — вихідний</span></div>
