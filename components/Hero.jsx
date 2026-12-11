@@ -25,6 +25,11 @@ export default function Hero({ onSearch }) {
           <span className="line"><span className="grad">під ключ</span></span>
         </h1>
         <p className="hero-sub hero-intro">Від аукціону до готового авто в Україні. Ремонт під ключ включено. Ви отримуєте прозорий процес, договір, контроль витрат і машину, яку дійсно хочеться забрати з першого дня.</p>
+        <ul className="hero-where hero-intro">
+          <li><span aria-hidden="true">🇺🇸</span>Ми в США (Флорида)</li>
+          <li><span aria-hidden="true">🇺🇦</span>в Україні (Київ)</li>
+          <li><span aria-hidden="true">🇵🇱</span>і в Польщі</li>
+        </ul>
         <div className="hero-cta hero-intro">
           <button className="btn btn-fire" onClick={() => goTo('order')}>Підібрати авто</button>
           <button className="btn" onClick={() => goTo('calc')}>Розрахувати вартість</button>

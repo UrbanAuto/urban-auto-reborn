@@ -643,3 +643,6 @@ a.c-card:hover { border-color: rgba(180,72,72,.5); transform: translateY(-4px); 
 .company table { width: 100%; border-collapse: collapse; background: var(--card); margin-bottom: 14px; }
 .company th, .company td { border: 1px solid var(--line); padding: 12px 14px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
 .company th { width: 38%; font-weight: 700; }
+/* Перший екран: де ми працюємо */
+.hero-where { list-style: none; padding: 0; margin: 0 0 22px; display: flex; flex-wrap: wrap; gap: 8px 10px; }
+.hero-where li { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-weight: 700; font-size: 14px; }
