@@ -1,6 +1,7 @@
 import '../globals.css';
 import { Space_Grotesk, Manrope } from 'next/font/google';
 import { SITE_URL, TITLE, DESCRIPTION } from '@/lib/seo';
+import Analytics from '@/components/Analytics';
 
 // Шрифти як на urban-auto.com.ua: Space Grotesk для заголовків (кирилиця — через Manrope) і Manrope для тексту
 const display = Space_Grotesk({ subsets: ['latin'], variable: '--f-display', weight: ['500', '700'], display: 'swap' });
@@ -31,6 +32,7 @@ export default function RootLayout({ children }) {
       <body>
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
         {children}
+        <Analytics />
       </body>
     </html>
   );

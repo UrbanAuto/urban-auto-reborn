@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import CarSvg from './CarSvg';
 import LotRequestModal from './LotRequest';
+import { trackLot } from '@/lib/analytics';
 
 const fmt = (n) => n.toLocaleString('uk-UA');
 const FLAG = { usa: '🇺🇸', canada: '🇨🇦', europe: '🇪🇺' };
@@ -34,6 +35,8 @@ export default function LotModal({ car, onClose, priceLabel = 'Поточна с
       if (window.history.state?.lotModal) window.history.back();
     };
   }, [car.lot]);
+
+  useEffect(() => { trackLot(car); }, [car.lot]); // eslint-disable-line
 
   useEffect(() => {
     window.__lenis?.stop();

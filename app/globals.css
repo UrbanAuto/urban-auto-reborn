@@ -646,3 +646,18 @@ a.c-card:hover { border-color: rgba(180,72,72,.5); transform: translateY(-4px); 
 /* Перший екран: де ми працюємо */
 .hero-where { list-style: none; padding: 0; margin: 0 0 22px; display: flex; flex-wrap: wrap; gap: 8px 10px; }
 .hero-where li { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-weight: 700; font-size: 14px; }
+
+/* Месенджери: картка в контактах і плаваюча кнопка */
+.c-card .msg { display: grid; gap: 2px; padding: 8px 0; border-top: 1px solid var(--line); }
+.c-card .msg:first-of-type { border-top: 0; padding-top: 4px; }
+.c-card .msg b { font-size: 16px; }
+.c-card a.msg:hover b { color: var(--red); }
+.fc { position: fixed; right: 18px; bottom: 18px; z-index: 80; display: grid; justify-items: end; gap: 12px; }
+.fc-btn { width: 58px; height: 58px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; color: #fff; font-size: 20px; background: var(--fire); box-shadow: 0 10px 30px rgba(30,24,40,.35); transition: transform .25s; }
+.fc-btn:hover { transform: scale(1.06); }
+.fc-menu { display: grid; gap: 8px; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; }
+.fc.open .fc-menu { opacity: 1; transform: none; pointer-events: auto; }
+.fc-menu a { display: flex; align-items: center; gap: 10px; padding: 10px 16px 10px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-sm); font-weight: 700; font-size: 15px; white-space: nowrap; }
+.fc-menu i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-style: normal; font-size: 14px; }
+.fc-tg i { background: #2a9ae0; } .fc-vb i { background: #7360f2; } .fc-wa i { background: #25c460; } .fc-ph i { background: #3a3f4c; }
+@media (max-width: 720px) { .fc { right: 14px; bottom: 14px; } .fc-btn { width: 54px; height: 54px; } }

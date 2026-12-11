@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { MAKES, SITE } from '@/lib/data';
 import { contactLink } from '@/lib/contact';
+import { trackLead } from '@/lib/analytics';
 
 const LEAD_API = (process.env.NEXT_PUBLIC_LEAD_API || '').replace(/\/+$/, '');
 
@@ -27,7 +28,7 @@ export default function Order() {
       setState('sending');
       try {
         const res = await fetch(`${LEAD_API}/lead`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...d, type: 'order', repair: !!d.repair }) });
-        if (res.ok) { setState('done'); form.reset(); return; }
+        if (res.ok) { trackLead('order', { lead_source_page: 'Підбір під замовлення' }); setState('done'); form.reset(); return; }
       } catch { /* запасний варіант нижче: Telegram менеджера */ }
       setState('idle');
     }

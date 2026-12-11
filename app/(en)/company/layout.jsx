@@ -1,6 +1,7 @@
 import '../../globals.css';
 import { Space_Grotesk, Manrope } from 'next/font/google';
 import { SITE_URL } from '@/lib/seo';
+import Analytics from '@/components/Analytics';
 
 // Окремий кореневий layout: сторінка компанії англійською (<html lang="en">)
 const display = Space_Grotesk({ subsets: ['latin'], variable: '--f-display', weight: ['500', '700'], display: 'swap' });
@@ -44,7 +45,7 @@ export default function CompanyLayout({ children }) {
       <head>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(LLC) }} />
       </head>
-      <body>{children}</body>
+      <body>{children}<Analytics /></body>
     </html>
   );
 }

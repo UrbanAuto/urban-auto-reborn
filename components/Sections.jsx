@@ -1,6 +1,7 @@
 'use client';
+import { useEffect, useState } from 'react';
 import { AUCTIONS, REVIEWS, FAQ, TRUST, SITE } from '@/lib/data';
-import { contactLink } from '@/lib/contact';
+import { contactLink, viberLink, whatsappLink } from '@/lib/contact';
 import { goTo } from '@/lib/scroll';
 import { Brand } from './Header';
 import Avatar from './Avatars';
@@ -136,6 +137,8 @@ export function Contacts() {
           <div className="hero-cta" style={{ justifyContent: 'center' }}>
             <button className="btn" onClick={() => goTo('order')}>Залишити заявку</button>
             <a className="btn" href="https://t.me/NikitaAmerika" target="_blank" rel="noopener noreferrer">Написати в Telegram</a>
+            <a className="btn" href={viberLink()}>Viber</a>
+            <a className="btn" href={whatsappLink()} target="_blank" rel="noopener noreferrer">WhatsApp</a>
           </div>
         </div>
         <div className="us-ops" data-reveal>
@@ -145,7 +148,12 @@ export function Contacts() {
         </div>
         <div className="contact-grid" data-stagger>
           <a className="c-card" href={`tel:${SITE.phone}`}><small>Телефон менеджера</small><b>{SITE.phoneLabel}</b></a>
-          <a className="c-card" href={`https://t.me/${SITE.telegram}`} target="_blank" rel="noopener noreferrer"><small>Telegram</small><b>@{SITE.telegram}</b></a>
+          <div className="c-card">
+            <small>Месенджери</small>
+            <a className="msg" href={`https://t.me/${SITE.telegram}`} target="_blank" rel="noopener noreferrer"><b>Telegram</b><span>@{SITE.telegram}</span></a>
+            <a className="msg" href={viberLink()}><b>Viber</b><span>{SITE.phoneLabel}</span></a>
+            <a className="msg" href={whatsappLink()} target="_blank" rel="noopener noreferrer"><b>WhatsApp</b><span>{SITE.phoneLabel}</span></a>
+          </div>
           <a className="c-card" href={`mailto:${SITE.email}`}><small>Email</small><b>{SITE.email}</b></a>
           <div className="c-card"><small>Офіс</small><b>{SITE.address}</b></div>
           <div className="c-card"><small>Графік роботи</small><b>Пн–Сб 10:00–19:00</b><span>Неділя — вихідний</span></div>
@@ -163,6 +171,8 @@ export function Contacts() {
 
 export function Footer() {
   return (
+    <>
+    <FloatingContact />
     <footer className="footer">
       <div className="container footer-in">
         <Brand home={false} />
@@ -171,6 +181,8 @@ export function Footer() {
           <a href={SITE.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
           <a href={SITE.tiktok} target="_blank" rel="noopener noreferrer">TikTok</a>
           <a href={SITE.mapsLink} target="_blank" rel="noopener noreferrer">Google Карти</a>
+          <a href={viberLink()}>Viber</a>
+          <a href={whatsappLink()} target="_blank" rel="noopener noreferrer">WhatsApp</a>
           <a href={`tel:${SITE.phone}`}>{SITE.phoneLabel}</a>
         </div>
         <span>© {new Date().getFullYear()} Urban Auto · Пригін авто під ключ</span>
@@ -182,5 +194,33 @@ export function Footer() {
         </p>
       </div>
     </footer>
+    </>
+  );
+}
+
+/** Плаваюча кнопка зв'язку на всіх сторінках: Telegram, Viber, WhatsApp, дзвінок. */
+function FloatingContact() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return undefined;
+    const key = (e) => e.key === 'Escape' && setOpen(false);
+    const away = (e) => { if (!e.target.closest?.('.fc')) setOpen(false); };
+    document.addEventListener('keydown', key);
+    document.addEventListener('click', away);
+    return () => { document.removeEventListener('keydown', key); document.removeEventListener('click', away); };
+  }, [open]);
+  const ext = { target: '_blank', rel: 'noopener noreferrer' };
+  return (
+    <div className={`fc ${open ? 'open' : ''}`}>
+      <div className="fc-menu" role="menu" aria-hidden={!open}>
+        <a role="menuitem" tabIndex={open ? 0 : -1} className="fc-tg" href={`https://t.me/${SITE.telegram}`} {...ext}><i>T</i>Telegram</a>
+        <a role="menuitem" tabIndex={open ? 0 : -1} className="fc-vb" href={viberLink()}><i>V</i>Viber</a>
+        <a role="menuitem" tabIndex={open ? 0 : -1} className="fc-wa" href={whatsappLink()} {...ext}><i>W</i>WhatsApp</a>
+        <a role="menuitem" tabIndex={open ? 0 : -1} className="fc-ph" href={`tel:${SITE.phone}`}><i>☎</i>Зателефонувати</a>
+      </div>
+      <button className="fc-btn" type="button" aria-expanded={open} aria-label={open ? 'Закрити меню зв’язку' : 'Зв’язатися з менеджером'} onClick={() => setOpen((v) => !v)}>
+        {open ? <span aria-hidden="true">✕</span> : <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /></svg>}
+      </button>
+    </div>
   );
 }
