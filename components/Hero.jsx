@@ -28,7 +28,7 @@ export default function Hero({ onSearch }) {
         <ul className="hero-where hero-intro">
           <li><span aria-hidden="true">🇺🇸</span>Ми в США (Флорида)</li>
           <li><span aria-hidden="true">🇺🇦</span>в Україні (Київ)</li>
-          <li><span aria-hidden="true">🇵🇱</span>і в Польщі</li>
+          <li><span aria-hidden="true">🇵🇱</span>і в Польщі (Варшава)</li>
         </ul>
         <div className="hero-cta hero-intro">
           <button className="btn btn-fire" onClick={() => goTo('order')}>Підібрати авто</button>

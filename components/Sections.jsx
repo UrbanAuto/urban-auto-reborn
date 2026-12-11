@@ -139,7 +139,7 @@ export function Contacts() {
           </div>
         </div>
         <div className="us-ops" data-reveal>
-          <b>Ми є в Америці, в Україні та в Польщі</b>
+          <b>Ми є в Америці, в Україні та в Польщі (Варшава)</b>
           <p>Операції в США: <a href={`${BASE}/company/`}>URBAN AUTO LLC</a> (Флорида, США)</p>
           <p>Офіс в Україні: {SITE.address}</p>
         </div>
