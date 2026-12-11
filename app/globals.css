@@ -334,8 +334,17 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 .who b { display: block; font-size: 15px; }
 .who span { color: var(--muted); font-size: 13px; }
 .trust-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 22px; }
-.faq { margin-top: 70px; display: grid; gap: 12px; max-width: 860px; }
-.faq-title { margin-bottom: 4px; }
+/* Питання: ліворуч заголовок і зв'язок з менеджером (їде разом зі сторінкою), праворуч список */
+.faq { margin-top: 70px; display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 40px; align-items: start; }
+.faq-side { position: sticky; top: 110px; display: grid; gap: 22px; }
+.faq-title { margin-bottom: 0; }
+.faq-list { display: grid; gap: 12px; }
+.faq-help { display: grid; gap: 12px; padding: 28px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+.faq-help b { font-size: 20px; }
+.faq-help p { color: var(--muted); margin-bottom: 6px; }
+.faq-help .btn { justify-content: center; text-align: center; }
+/* телефон і планшет: заголовок → питання → зв'язок */
+@media (max-width: 900px) { .faq { grid-template-columns: minmax(0, 1fr); gap: 22px; } .faq-side { display: contents; } .faq-help { order: 1; } }
 .faq details { border: 1px solid var(--line); border-radius: 16px; background: var(--card); padding: 4px 22px; box-shadow: var(--shadow-sm); transition: border-color .3s; }
 .faq details[open] { border-color: rgba(180,72,72,.5); }
 .faq summary { cursor: pointer; list-style: none; padding: 18px 0; font-weight: 700; display: flex; justify-content: space-between; gap: 16px; }

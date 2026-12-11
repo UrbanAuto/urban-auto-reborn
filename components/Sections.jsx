@@ -107,9 +107,19 @@ export function Reviews() {
         <div className="trust-row" data-stagger>
           {TRUST.map((t) => <div className="stat" key={t.label}><b className="grad" data-count={t.n} data-suffix={t.suffix}>0</b><span>{t.label}</span></div>)}
         </div>
-        <div className="faq" data-stagger>
-          <h2 className="h2 faq-title">Часті <span className="grad">питання</span></h2>
-          {FAQ.map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}
+        <div className="faq">
+          <div className="faq-side">
+            <h2 className="h2 faq-title" data-reveal>Часті <span className="grad">питання</span></h2>
+            <aside className="faq-help" data-reveal>
+              <b>Не знайшли відповідь?</b>
+              <p>Напишіть або зателефонуйте — менеджер відповість на ваші питання про пригін авто.</p>
+              <a className="btn btn-fire" href={`https://t.me/${SITE.telegram}`} target="_blank" rel="noopener noreferrer">Написати в Telegram</a>
+              <a className="btn" href={`tel:${SITE.phone}`}>{SITE.phoneLabel}</a>
+            </aside>
+          </div>
+          <div className="faq-list" data-stagger>
+            {FAQ.map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}
+          </div>
         </div>
       </div>
     </section>
