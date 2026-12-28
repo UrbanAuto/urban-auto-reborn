@@ -26,6 +26,7 @@ export default function SeoPage({ slug }) {
             <a className="btn" href={`https://t.me/${SITE.telegram}`} target="_blank" rel="noopener noreferrer">Написати в Telegram</a>
           </div>
           {p.intent && <IntentPanel kinds={['onsite', 'transit']} source={p.nav} />}
+          <details className="more"><summary>Детальніше</summary>
           {p.blocks.map((b) => (
             <section key={b.h}>
               <h2>{b.h}</h2>
@@ -37,6 +38,7 @@ export default function SeoPage({ slug }) {
             <h2>Часті питання</h2>
             {p.faq.map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}
           </section>
+          </details>
           <section>
             <h2>Читайте також</h2>
             <ul className="seo-links">{SEO_PAGES.filter((x) => x.slug !== p.slug).map((x) => <li key={x.slug}><a href={`${BASE}/${x.slug}/`}>{x.nav}</a></li>)}</ul>

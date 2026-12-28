@@ -65,8 +65,10 @@ export function SeoText() {
         <div className="seo-text" data-reveal>
           <p>Urban Auto приганяє авто зі США та Європи під ключ: підбираємо лот на аукціонах Copart та IAAI, перевіряємо історію за VIN, визначаємо безпечну ставку, організовуємо доставку й розмитнення, а за потреби відновлюємо авто у власній команді ремонту. Ви отримуєте готовий автомобіль в Україні й допомогу з постановкою на облік.</p>
           <p>Ми знаходимося не лише в Україні, а й в Америці: у США працює наша компанія URBAN AUTO LLC (Флорида). Вона перевіряє авто на аукціонах, оплачує покупку, готує документи на експорт та організовує перевезення по США й морем. Приганяємо авто в Україну, Польщу та Чехію.</p>
+          <details className="more"><summary>Детальніше</summary>
           <p>Купити авто з Америки чи з Європи вигідніше, коли всі витрати відомі наперед. Тому ми працюємо за договором, узгоджуємо платежі до їх появи, а орієнтовний бюджет можна порахувати в калькуляторі ще до ставки на аукціоні. Середній термін пригону авто — 65–85 днів залежно від аукціону, порту та маршруту.</p>
           <p>Працюємо з бензиновими, дизельними та гібридними авто, а також з електромобілями. Офіс у Києві: Кловський узвіз, 7А, телефон {SITE.phoneLabel}.</p>
+          </details>
         </div>
       </div>
     </section>
@@ -176,23 +178,32 @@ export function Footer() {
     <FloatingContact />
     <footer className="footer">
       <div className="container footer-in">
-        <Brand home={false} />
-        <div className="socials">
-          <a href={`https://t.me/${SITE.telegram}`} target="_blank" rel="noopener noreferrer">Telegram</a>
-          <a href={SITE.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
-          <a href={SITE.tiktok} target="_blank" rel="noopener noreferrer">TikTok</a>
-          <a href={SITE.mapsLink} target="_blank" rel="noopener noreferrer">Google Карти</a>
-          <a href={viberLink()}>Viber</a>
-          <a href={whatsappLink()} target="_blank" rel="noopener noreferrer">WhatsApp</a>
-          <a href={`tel:${SITE.phone}`}>{SITE.phoneLabel}</a>
+        <div className="footer-cols">
+          <div className="footer-about">
+            <Brand home={false} />
+            <span>© {new Date().getFullYear()} Urban Auto · Пригін авто під ключ</span>
+          </div>
+          <nav className="footer-col" aria-label="Авто">
+            <b>Авто</b>
+            {SEO_PAGES.map((p) => <a key={p.slug} href={`${BASE}/${p.slug}/`}>{p.nav}</a>)}
+          </nav>
+          <nav className="footer-col" aria-label="Техніка">
+            <b>Техніка</b>
+            <a href={`${BASE}/tehnika/`}>Уся техніка</a>
+            <a href={`${BASE}/tehnika/kombainy/`}>Комбайни з США</a>
+            <a href={`${BASE}/tehnika/traktory/`}>Трактори з США</a>
+          </nav>
+          <div className="footer-col">
+            <b>Контакти</b>
+            <a href={`tel:${SITE.phone}`}>{SITE.phoneLabel}</a>
+            <a href={`https://t.me/${SITE.telegram}`} target="_blank" rel="noopener noreferrer">Telegram</a>
+            <a href={viberLink()}>Viber</a>
+            <a href={whatsappLink()} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            <a href={SITE.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
+            <a href={SITE.tiktok} target="_blank" rel="noopener noreferrer">TikTok</a>
+            <a href={SITE.mapsLink} target="_blank" rel="noopener noreferrer">Google Карти</a>
+          </div>
         </div>
-        <span>© {new Date().getFullYear()} Urban Auto · Пригін авто під ключ</span>
-        <nav className="footer-seo" aria-label="Корисні сторінки">
-          {SEO_PAGES.map((p) => <a key={p.slug} href={`${BASE}/${p.slug}/`}>{p.nav}</a>)}
-          <a href={`${BASE}/tehnika/`}>Техніка: мото, човни, трактори</a>
-          <a href={`${BASE}/tehnika/kombainy/`}>Комбайни з США</a>
-          <a href={`${BASE}/tehnika/traktory/`}>Трактори з США</a>
-        </nav>
         <p className="footer-legal">
           URBAN AUTO LLC · Florida limited liability company, document No. L26000221967 ·{' '}
           7901 4th St N, Ste 300, St. Petersburg, FL 33702, USA ·{' '}
