@@ -189,6 +189,7 @@ export function Footer() {
         <span>© {new Date().getFullYear()} Urban Auto · Пригін авто під ключ</span>
         <nav className="footer-seo" aria-label="Корисні сторінки">
           {SEO_PAGES.map((p) => <a key={p.slug} href={`${BASE}/${p.slug}/`}>{p.nav}</a>)}
+          <a href={`${BASE}/tehnika/`}>Техніка: мото, човни, трактори</a>
         </nav>
         <p className="footer-legal">
           URBAN AUTO LLC · Florida limited liability company, document No. L26000221967 ·{' '}

@@ -677,3 +677,12 @@ a.c-card:hover { border-color: rgba(180,72,72,.5); transform: translateY(-4px); 
 .seo-page summary { cursor: pointer; padding: 16px 0; font-weight: 700; }
 .seo-page details p { color: var(--muted); padding-bottom: 16px; }
 .seo-links a { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Розділ «Техніка» */
+.tech-page { max-width: 1200px; }
+.tech-catalog { margin-top: 30px; }
+.tech-links { list-style: none !important; padding: 0 !important; display: flex !important; flex-wrap: wrap; gap: 10px !important; margin-top: 20px; }
+.tech-links a { display: block; padding: 11px 18px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-weight: 700; font-size: 15px; }
+.tech-links a:hover { border-color: rgba(180,72,72,.5); color: var(--red); }
+.tech-request { max-width: 560px; margin-top: 50px; }
+.tech-page > section { max-width: 860px; }
