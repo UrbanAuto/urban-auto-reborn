@@ -1,5 +1,6 @@
 name = "urban-auto-lead-bot"
 main = "lead-bot.js"
+account_id = "20e8ba04b4ab76eb0d3216167e4d8b0b"   # Cloudflare Urban Auto
 compatibility_date = "2024-11-01"
 
 [vars]
