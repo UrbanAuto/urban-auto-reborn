@@ -661,3 +661,19 @@ a.c-card:hover { border-color: rgba(180,72,72,.5); transform: translateY(-4px); 
 .fc-menu i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-style: normal; font-size: 14px; }
 .fc-tg i { background: #2a9ae0; } .fc-vb i { background: #7360f2; } .fc-wa i { background: #25c460; } .fc-ph i { background: #3a3f4c; }
 @media (max-width: 720px) { .fc { right: 14px; bottom: 14px; } .fc-btn { width: 54px; height: 54px; } }
+
+/* Сторінки під пошукові запити */
+.footer-seo { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.footer-seo a:hover { color: var(--red); }
+.seo-page { max-width: 860px; }
+.seo-page .lead { max-width: none; }
+.crumbs { font-size: 14px; color: var(--muted); margin-bottom: 18px; }
+.crumbs a { text-decoration: underline; text-underline-offset: 3px; }
+.seo-cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0 10px; }
+.seo-page h2 { font-family: var(--font-display); font-size: clamp(22px, 3vw, 30px); margin: 44px 0 14px; }
+.seo-page section p { margin-bottom: 14px; }
+.seo-page ul { padding-left: 20px; list-style: disc; display: grid; gap: 8px; }
+.seo-page details { border: 1px solid var(--line); border-radius: 16px; background: var(--card); padding: 4px 20px; margin-bottom: 10px; }
+.seo-page summary { cursor: pointer; padding: 16px 0; font-weight: 700; }
+.seo-page details p { color: var(--muted); padding-bottom: 16px; }
+.seo-links a { text-decoration: underline; text-underline-offset: 3px; }

@@ -1,0 +1,50 @@
+'use client';
+import Motion from './Motion';
+import Header from './Header';
+import Order from './Order';
+import { IntentPanel } from './Extras';
+import { Footer } from './Sections';
+import { SEO_PAGES } from '@/lib/seoPages';
+import { SITE } from '@/lib/data';
+
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '';
+
+export default function SeoPage({ slug }) {
+  const p = SEO_PAGES.find((x) => x.slug === slug);
+  return (
+    <>
+      <Motion />
+      <Header home={false} />
+      <main className="page-top">
+        <article className="container seo-page">
+          <nav className="crumbs" aria-label="Навігація"><a href={`${BASE}/`}>Головна</a> / <span>{p.nav}</span></nav>
+          <h1 className="h2">{p.h1}</h1>
+          <p className="lead">{p.intro}</p>
+          <div className="seo-cta">
+            <a className="btn btn-fire" href="#order">Залишити заявку</a>
+            <a className="btn" href={`${BASE}/catalog/`}>Каталог лотів</a>
+            <a className="btn" href={`https://t.me/${SITE.telegram}`} target="_blank" rel="noopener noreferrer">Написати в Telegram</a>
+          </div>
+          {p.intent && <IntentPanel kinds={['onsite', 'transit']} source={p.nav} />}
+          {p.blocks.map((b) => (
+            <section key={b.h}>
+              <h2>{b.h}</h2>
+              {b.p?.map((t) => <p key={t}>{t}</p>)}
+              {b.list && <ul>{b.list.map((t) => <li key={t}>{t}</li>)}</ul>}
+            </section>
+          ))}
+          <section>
+            <h2>Часті питання</h2>
+            {p.faq.map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}
+          </section>
+          <section>
+            <h2>Читайте також</h2>
+            <ul className="seo-links">{SEO_PAGES.filter((x) => x.slug !== p.slug).map((x) => <li key={x.slug}><a href={`${BASE}/${x.slug}/`}>{x.nav}</a></li>)}</ul>
+          </section>
+        </article>
+        <Order />
+      </main>
+      <Footer />
+    </>
+  );
+}

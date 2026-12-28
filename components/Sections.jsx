@@ -5,6 +5,7 @@ import { contactLink, viberLink, whatsappLink } from '@/lib/contact';
 import { goTo } from '@/lib/scroll';
 import { Brand } from './Header';
 import Avatar from './Avatars';
+import { SEO_PAGES } from '@/lib/seoPages';
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
@@ -186,6 +187,9 @@ export function Footer() {
           <a href={`tel:${SITE.phone}`}>{SITE.phoneLabel}</a>
         </div>
         <span>© {new Date().getFullYear()} Urban Auto · Пригін авто під ключ</span>
+        <nav className="footer-seo" aria-label="Корисні сторінки">
+          {SEO_PAGES.map((p) => <a key={p.slug} href={`${BASE}/${p.slug}/`}>{p.nav}</a>)}
+        </nav>
         <p className="footer-legal">
           URBAN AUTO LLC · Florida limited liability company, document No. L26000221967 ·{' '}
           7901 4th St N, Ste 300, St. Petersburg, FL 33702, USA ·{' '}
