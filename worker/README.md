@@ -5,7 +5,7 @@
 
 ## Розгортання (безкоштовний план Cloudflare)
 1. Створіть акаунт на https://dash.cloudflare.com та Worker (Workers & Pages → Create → Hello World)
-   або використайте вже розгорнутий Worker із сайту Titan Cargo.
+   Worker Urban Auto: `urban-auto-sold-search` (налаштування в `wrangler.toml`).
 2. Вставте вміст `sold-search.js` у код Worker і натисніть Deploy.
 3. Settings → Variables and Secrets:
    - Secret `APIBARA_KEY` — ваш ключ Apibara (вводите самі, нікому не надсилайте).
