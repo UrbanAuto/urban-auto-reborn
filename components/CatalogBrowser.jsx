@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { COUNTRIES, MAKES } from '@/lib/data';
 import { useCars } from '@/lib/useCars';
-import { splitMakeQuery, detectIntent } from '@/lib/search';
+import { splitMakeQuery, detectIntent, detectTech } from '@/lib/search';
+import { TECH_PAGES } from '@/lib/techPages';
 import { IntentPanel } from './Extras';
 import { SOLD_API, searchSold, lotToCar } from '@/lib/sold';
 import CarCard from './CarCard';
@@ -43,11 +44,12 @@ export default function CatalogBrowser() {
     const p = new URLSearchParams({ per_page: String(PAGE) });
     if (filters.auction === 'copart' || filters.auction === 'iaai') p.set('platform', filters.auction);
     // Серверний пошук шукає цілі слова («alfa» нічого не знайде, а «alfa romeo» — знайде), тому початок запиту, що схожий на марку, шлемо як фільтр марки
-    const q0 = detectIntent(filters.q).rest;
+    const tech = detectTech(detectIntent(filters.q).rest); // «мотоцикл», «трактор»… → тип техніки
+    const q0 = tech ? tech.rest : detectIntent(filters.q).rest;
     const split = filters.make ? { make: '', rest: q0 } : splitMakeQuery(q0);
     const make = filters.make || split.make;
     if (make) p.set('make', make.toUpperCase());
-    if (filters.type) p.set('type', filters.type);
+    if (filters.type || tech) p.set('type', filters.type || tech.type);
     if (filters.year) p.set('year_from', filters.year);
     if (filters.budget) p.set('price_max', filters.budget);
     if (split.rest) p.set('s', split.rest);
@@ -90,6 +92,8 @@ export default function CatalogBrowser() {
   const dirty = JSON.stringify({ ...f, sort: 'soon' }) !== JSON.stringify(EMPTY);
   const submit = (e) => { e.preventDefault(); set('q', qDraft.trim()); };
   const intent = detectIntent(LIVE ? qDraft : f.q); // панель «в дорозі / по місцю» з’являється вже під час набору
+  const techHit = detectTech(LIVE ? qDraft : f.q);
+  const techPage = techHit && TECH_PAGES.find((x) => x.slug === techHit.slug);
   const sorts = LIVE ? LIVE_SORTS : SORTS;
   const demo = !LIVE && local.source === 'demo';
   const updated = LIVE ? live.updated : local.updated;
@@ -114,6 +118,7 @@ export default function CatalogBrowser() {
         <select value={f.sort} onChange={(e) => set('sort', e.target.value)} aria-label="Сортування">{sorts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
         {dirty && <button className="btn btn-sm" onClick={reset}>Скинути</button>}
       </div>
+      {techPage && <div className="tech-hint"><a className="btn btn-fire" href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/tehnika/${techPage.slug}/`}>Відкрити розділ «{techPage.nav}» →</a></div>}
       {intent.kinds.length > 0 && <IntentPanel kinds={intent.kinds} source="Пошук у каталозі" />}
       <div className="live-bar">
         <span className={`dot ${demo ? 'demo' : ''}`} />

@@ -41,7 +41,7 @@ export default function Header({ home = true }) {
         <div className="container header-in">
           <Brand home={home} onClick={logo} />
           <nav className="nav">
-            {NAV.map((n) => <a key={n.id} className={n.page ? 'nav-cat' : ''} href={href(n)} onClick={(e) => click(e, n)}>{n.label}</a>)}
+            {NAV.map((n) => <a key={n.id} className={n.page && !n.plain ? 'nav-cat' : ''} href={href(n)} onClick={(e) => click(e, n)}>{n.label}</a>)}
           </nav>
           <button className={`burger ${open ? 'open' : ''}`} onClick={() => setOpen(!open)} aria-label="Меню"><span /><span /><span /></button>
         </div>

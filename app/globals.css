@@ -697,3 +697,4 @@ a.c-card:hover { border-color: rgba(180,72,72,.5); transform: translateY(-4px); 
 .tech-links a:hover { border-color: rgba(180,72,72,.5); color: var(--red); }
 .tech-request { max-width: 560px; margin-top: 50px; }
 .tech-page > section { max-width: 860px; }
+.tech-hint { margin: 0 0 24px; }
