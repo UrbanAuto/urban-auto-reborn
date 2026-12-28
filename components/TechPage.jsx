@@ -27,11 +27,19 @@ export default function TechPage({ slug }) {
           <nav className="crumbs" aria-label="Навігація"><a href={`${BASE}/`}>Головна</a> / {p ? <><a href={`${BASE}/tehnika/`}>Техніка</a> / <span>{p.nav}</span></> : <span>Техніка</span>}</nav>
           <h1 className="h2">{p ? p.h1 : 'Техніка з аукціонів США під замовлення'}</h1>
           <p className="lead">{p ? p.intro : 'Не лише легкові авто: мотоцикли, човни, сільгосптехніка, вантажівки та інше. Оберіть категорію, щоб побачити актуальні лоти.'}</p>
-          {p ? <TechCatalog types={p.types} /> : <TechLinks />}
+          {p ? p.types && <TechCatalog types={p.types} /> : <TechLinks />}
+          {p?.blocks?.map((b) => (
+            <section key={b.h}>
+              <h2>{b.h}</h2>
+              {b.p?.map((t) => <p key={t}>{t}</p>)}
+              {b.list && <ul>{b.list.map((t) => <li key={t}>{t}</li>)}</ul>}
+            </section>
+          ))}
           <TechRequest category={p ? p.nav : 'Техніка'} />
+          {p?.slug === 'kombainy' && <p><a href={`${BASE}/tehnika/silhosptehnika/`}>Подивитися іншу сільгосптехніку на торгах →</a></p>}
           <section>
             <h2>Часті питання</h2>
-            {TECH_FAQ.map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}
+            {(p?.faq || TECH_FAQ).map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}
           </section>
           {p && <section><h2>Інші категорії</h2><TechLinks skip={p.slug} /></section>}
         </div>

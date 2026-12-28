@@ -19,7 +19,7 @@ export async function generateMetadata({ params }) {
 export default async function Page({ params }) {
   const p = find((await params).cat);
   const ld = [
-    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: TECH_FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: (p.faq || TECH_FAQ).map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Головна', item: url('/') },
       { '@type': 'ListItem', position: 2, name: 'Техніка', item: url('/tehnika/') },
