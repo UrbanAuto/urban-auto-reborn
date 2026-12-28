@@ -1,6 +1,7 @@
 name = "urban-auto-sold-search"
 main = "sold-search.js"
+account_id = "20e8ba04b4ab76eb0d3216167e4d8b0b"   # Cloudflare Urban Auto
 compatibility_date = "2024-11-01"
 
 [vars]
-ALLOWED_ORIGINS = "https://urbanauto.github.io"
+ALLOWED_ORIGINS = "https://urbanauto.github.io,https://urban-auto.com.ua,https://www.urban-auto.com.ua"
