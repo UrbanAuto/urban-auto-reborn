@@ -181,7 +181,7 @@ export function Footer() {
         <div className="footer-cols">
           <div className="footer-about">
             <Brand home={false} />
-            <span>© {new Date().getFullYear()} Urban Auto · Пригін авто під ключ</span>
+            <span>© Urban Auto · Пригін авто під ключ</span>
           </div>
           <nav className="footer-col" aria-label="Авто">
             <b>Авто</b>
