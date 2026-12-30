@@ -23,9 +23,9 @@ export default function Hero() {
           <p className="hero-where hero-intro">Ми в США (Флорида), в Україні (Київ) і в Польщі (Варшава)</p>
         </div>
         <figure className="hero-photo">
-          <img src={`${BASE}/img/hero.webp`} srcSet={`${BASE}/img/hero-s.webp 640w, ${BASE}/img/hero.webp 1100w`} sizes="(max-width: 1024px) 100vw, 540px"
-            width="1100" height="880" fetchPriority="high" alt="Mercedes-Benz GLS з США після ремонту в команді Urban Auto" />
-          <figcaption>Mercedes-Benz GLS після нашого ремонту</figcaption>
+          <img src={`${BASE}/img/hero-alfa.webp`} srcSet={`${BASE}/img/hero-alfa-s.webp 640w, ${BASE}/img/hero-alfa.webp 1100w`} sizes="(max-width: 1024px) 100vw, 540px"
+            width="1100" height="880" fetchPriority="high" alt="Alfa Romeo Giulia з США після ремонту в команді Urban Auto" />
+          <figcaption>Alfa Romeo Giulia після нашого ремонту</figcaption>
         </figure>
       </div>
     </section>

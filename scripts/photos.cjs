@@ -25,7 +25,8 @@ const webp = (src, file, w, h, position = 'centre', q = 78) =>
     await webp(a, `repair/${name}-after.webp`, 960, 720, pos, 74);
     await webp(a, `repair/${name}-thumb.webp`, 200, 150, pos, 70);
   }
-  // Перший екран: справжнє фото пригнаного авто
-  await webp('repair/mercedes-gls-after.jpg', 'hero.webp', 1100, 880, 'centre', 76);
-  await webp('repair/mercedes-gls-after.jpg', 'hero-s.webp', 640, 512, 'centre', 74);
+  // Перший екран: Alfa Romeo Giulia після ремонту (кадр так, щоб авто було по центру)
+  const hero = await sharp(await sharp('repair/alfa-after.jpg').rotate().toBuffer()).extract({ left: 0, top: 660, width: 1500, height: 1200 }).toBuffer();
+  await webp(hero, 'hero-alfa.webp', 1100, 880, 'centre', 78);
+  await webp(hero, 'hero-alfa-s.webp', 640, 512, 'centre', 76);
 })();
