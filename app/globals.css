@@ -724,3 +724,6 @@ details.more[open] > summary { margin-bottom: 14px; }
 .tech-banner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 20px; margin-top: 50px; padding: 18px 24px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
 .tech-banner b { color: var(--red); }
 details.more > .faq { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 14px; max-width: none; }
+/* Сторінка 404 */
+.notfound { min-height: 100svh; display: grid; align-content: center; justify-items: center; gap: 14px; text-align: center; padding: 40px 20px; }
+.notfound-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }

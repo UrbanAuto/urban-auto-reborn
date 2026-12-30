@@ -11,6 +11,7 @@ const nextConfig = {
   assetPrefix: base || undefined,
   images: { unoptimized: true },
   trailingSlash: true,
+  experimental: { globalNotFound: true }, // власна українська сторінка 404
   env: { NEXT_PUBLIC_BASE_PATH: base },
 };
 export default nextConfig;

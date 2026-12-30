@@ -54,9 +54,9 @@ export default function Order() {
           <div className="form-grid">
             <div className="input"><label>Ім’я</label><input name="name" required placeholder="Ваше ім’я" /></div>
             <div className="input"><label>Телефон</label><input name="phone" required type="tel" placeholder="+380XXXXXXXXX" pattern="\+?[0-9\s\-\(\)]{10,18}" /></div>
-            <div className="input"><label>Марка</label><select name="make"><option value="">Будь-яка</option>{MAKES.map((m) => <option key={m}>{m}</option>)}</select></div>
+            <div className="input"><label>Марка</label><select name="make" aria-label="Марка"><option value="">Будь-яка</option>{MAKES.map((m) => <option key={m}>{m}</option>)}</select></div>
             <div className="input"><label>Модель</label><input name="model" placeholder="напр. RAV4" /></div>
-            <div className="input"><label>Країна</label><select name="country"><option>США</option><option>Канада</option><option>Європа</option></select></div>
+            <div className="input"><label>Країна</label><select name="country" aria-label="Країна"><option>США</option><option>Канада</option><option>Європа</option></select></div>
             <div className="input"><label>Рік від</label><input name="year" type="number" min="2005" max="2030" placeholder="2019" /></div>
             <div className="input full"><label>Бюджет «під ключ» до, $</label><input name="budget" type="number" min="0" step="500" placeholder="25000" /></div>
             <div className="input full"><label>Побажання</label><textarea name="note" placeholder="Колір, привід, комплектація…" /></div>

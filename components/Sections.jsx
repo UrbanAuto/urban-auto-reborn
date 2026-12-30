@@ -48,7 +48,7 @@ export function Stats() {
         <h2 className="h2" data-reveal style={{ maxWidth: 820 }}>Преміум-сервіс <span className="grad">без ризиків</span></h2>
         <p className="lead" data-reveal>Працюємо як ваш технічний і фінансовий партнер: перевірка лота, прогноз ремонту, логістика, розмитнення, повний фото/відео-контроль.</p>
         <div className="stats" data-stagger>
-          {s.map(([n, suf, l]) => <div className="stat" key={l}><b className="grad" data-count={n} data-suffix={suf}>0</b><span>{l}</span></div>)}
+          {s.map(([n, suf, l]) => <div className="stat" key={l}><b className="grad" data-count={n} data-suffix={suf}>{n}{suf}</b><span>{l}</span></div>)}
         </div>
         <p className="quote" data-reveal>Ваша задача: озвучити бажання. Наша задача: привезти авто, за яке не соромно платити.</p>
       </div>
@@ -109,7 +109,7 @@ export function Reviews() {
           ))}
         </div>
         <div className="trust-row" data-stagger>
-          {TRUST.map((t) => <div className="stat" key={t.label}><b className="grad" data-count={t.n} data-suffix={t.suffix}>0</b><span>{t.label}</span></div>)}
+          {TRUST.map((t) => <div className="stat" key={t.label}><b className="grad" data-count={t.n} data-suffix={t.suffix}>{t.n}{t.suffix}</b><span>{t.label}</span></div>)}
         </div>
         <div className="faq">
           <div className="faq-side">
@@ -187,6 +187,7 @@ export function Footer() {
             <b>Авто</b>
             {SEO_PAGES.map((p) => <a key={p.slug} href={`${BASE}/${p.slug}/`}>{p.nav}</a>)}
             <a href={`${BASE}/sold/`}>За скільки продано авто</a>
+            <a href={`${BASE}/marky/`}>Усі марки авто</a>
           </nav>
           <nav className="footer-col" aria-label="Техніка">
             <b>Техніка</b>

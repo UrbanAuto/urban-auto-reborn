@@ -37,13 +37,13 @@ export default function Hero({ onSearch }) {
         </div>
         <form className="search hero-intro" onSubmit={(e) => { e.preventDefault(); onSearch(f); }}>
           <div className="field"><label>Марка</label>
-            <select value={f.make} onChange={set('make')}><option value="">Будь-яка</option>{MAKES.map((m) => <option key={m}>{m}</option>)}</select></div>
+            <select aria-label="Марка" value={f.make} onChange={set('make')}><option value="">Будь-яка</option>{MAKES.map((m) => <option key={m}>{m}</option>)}</select></div>
           <div className="field"><label>Країна</label>
-            <select value={f.country} onChange={set('country')}><option value="all">Усі країни</option><option value="usa">США</option><option value="canada">Канада</option><option value="europe">Європа</option></select></div>
+            <select aria-label="Країна" value={f.country} onChange={set('country')}><option value="all">Усі країни</option><option value="usa">США</option><option value="canada">Канада</option><option value="europe">Європа</option></select></div>
           <div className="field"><label>Рік від</label>
-            <select value={f.year} onChange={set('year')}><option value="">Будь-який</option>{YEARS.map((y) => <option key={y}>{y}</option>)}</select></div>
+            <select aria-label="Рік від" value={f.year} onChange={set('year')}><option value="">Будь-який</option>{YEARS.map((y) => <option key={y}>{y}</option>)}</select></div>
           <div className="field"><label>Бюджет до, $</label>
-            <input type="number" inputMode="numeric" min="0" step="500" placeholder="напр. 25000" value={f.budget} onChange={set('budget')} /></div>
+            <input type="number" inputMode="numeric" min="0" step="500" aria-label="Бюджет до, $" placeholder="напр. 25000" value={f.budget} onChange={set('budget')} /></div>
           <button className="btn btn-fire" type="submit">Знайти авто</button>
         </form>
         <div className="flags hero-intro">
