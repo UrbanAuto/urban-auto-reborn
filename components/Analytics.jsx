@@ -2,6 +2,7 @@
 import Script from 'next/script';
 import { useEffect } from 'react';
 import { GA_ID, META_ID, ADS_ID, trackContact } from '@/lib/analytics';
+import Tracker from './Tracker';
 
 // Клік по будь-якому посиланню зв’язку рахуємо як «контакт» (потрібні й для Meta, і для Google)
 const METHODS = [[/^tel:/i, 'phone'], [/^mailto:/i, 'email'], [/(^|\/\/)t\.me\//i, 'telegram'], [/^viber:/i, 'viber'], [/wa\.me\//i, 'whatsapp']];
@@ -22,6 +23,7 @@ export default function Analytics() {
   const gIds = [GA_ID, ADS_ID].filter(Boolean);
   return (
     <>
+      <Tracker />
       {gIds.length > 0 && (
         <>
           <Script src={`https://www.googletagmanager.com/gtag/js?id=${gIds[0]}`} strategy="afterInteractive" />

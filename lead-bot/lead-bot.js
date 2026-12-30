@@ -1,11 +1,15 @@
 // Cloudflare Worker: приймає заявки з форми сайту й надсилає їх у Telegram-групу через бота.
 //   POST /lead   JSON → повідомлення в групу
+//   POST /track  подія перегляду сторінки → D1 (аналітика, див. stats.js)
+//   щогодини cron: о REPORT_HOUR (Київ) надсилає звіт за вчора; у групі працює /zvit
 //   GET  /       → "ok" (перевірка, що Worker живий)
 // Змінні (Settings → Variables and Secrets):
 //   TELEGRAM_BOT_TOKEN  (Secret)  токен від @BotFather
 //   TELEGRAM_CHAT_ID    (Variable) id групи, напр. -1001234567890
 //   ALLOWED_ORIGINS     (Variable) домени сайту через кому, напр. https://urbanauto.github.io
 //   TELEGRAM_THREAD_ID  (Variable, необов’язково) id теми, якщо в групі ввімкнені Topics
+
+import { saveVisit, report, kyiv, dayBefore } from './stats.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
@@ -65,17 +69,23 @@ const INTENTS = {
 
 const who = (u) => `<a href="tg://user?id=${u.id}">${esc([u.first_name, u.last_name].filter(Boolean).join(' ') || 'Клієнт')}</a>${u.username ? ` (@${esc(u.username)})` : ''}`;
 
-async function toGroup(env, text) {
-  const payload = { chat_id: env.TELEGRAM_CHAT_ID, text, parse_mode: 'HTML', disable_web_page_preview: true };
-  if (env.TELEGRAM_THREAD_ID) payload.message_thread_id = Number(env.TELEGRAM_THREAD_ID);
+async function toGroup(env, text, chat) {
+  const payload = { chat_id: chat || env.TELEGRAM_CHAT_ID, text, parse_mode: 'HTML', disable_web_page_preview: true };
+  if (env.TELEGRAM_THREAD_ID && !chat) payload.message_thread_id = Number(env.TELEGRAM_THREAD_ID);
   return tg(env, 'sendMessage', payload);
 }
 
 // Бот не веде діалог: лише записує в групу, що клієнт натиснув (/start transit | onsite), і коротко підтверджує
 async function handleUpdate(env, update) {
   const m = update.message;
+  const text = String(m?.text || '');
+  // /zvit — звіт за сьогодні, /zvit_vchora — за вчора; відповідаємо лише в групі заявок (або в чаті звітів)
+  const cmd = /^\/zvit(_vchora)?(@\w+)?(\s|$)/i.exec(text);
+  if (cmd && env.DB && [String(env.TELEGRAM_CHAT_ID), String(env.REPORT_CHAT_ID)].includes(String(m.chat?.id))) {
+    await toGroup(env, await report(env, cmd[1] ? dayBefore(kyiv().day) : kyiv().day), String(m.chat.id));
+    return;
+  }
   if (!m || m.chat?.type !== 'private') return; // у групі та на інші повідомлення бот мовчить
-  const text = String(m.text || '');
   if (!text.startsWith('/start')) return;
   const intent = INTENTS[text.split(/\s+/)[1] || ''];
   await toGroup(env, `🔔 <b>Клієнт натиснув на сайті:</b> ${intent || 'відкрив бота'}\n👤 ${who(m.from)}\n<i>Сайт Urban Auto</i>`);
@@ -83,6 +93,17 @@ async function handleUpdate(env, update) {
 }
 
 export default {
+  // Щогодини: о REPORT_HOUR за Києвом один раз надсилаємо звіт за вчора й прибираємо дані, старші 90 днів
+  async scheduled(event, env) {
+    const now = kyiv();
+    if (!env.DB || now.hour !== Number(env.REPORT_HOUR || 9)) return;
+    const sent = await env.DB.prepare("SELECT value FROM meta WHERE key = 'last_report'").first();
+    if (sent?.value === now.day) return;
+    const r = await toGroup(env, await report(env, dayBefore(now.day)), env.REPORT_CHAT_ID);
+    if (!r.ok) { console.log('report send failed', r.status); return; }
+    await env.DB.prepare("INSERT INTO meta (key, value) VALUES ('last_report', ?1) ON CONFLICT(key) DO UPDATE SET value = ?1").bind(now.day).run();
+    await env.DB.prepare('DELETE FROM visits WHERE ts < ?1').bind(Date.now() - 90 * 86400000).run();
+  },
   async fetch(req, env) {
     const c = cors(req, env);
     const url = new URL(req.url);
@@ -97,6 +118,13 @@ export default {
       // Підключає вебхук бота до цього Worker (безпечно: адреса вебхука завжди ця сама)
       const r = await tg(env, 'setWebhook', { url: `${url.origin}/webhook`, secret_token: await hookSecret(env), allowed_updates: ['message'], drop_pending_updates: true });
       return json(await r.json().catch(() => ({})), r.ok ? 200 : 502, {});
+    }
+    if (req.method === 'POST' && url.pathname === '/track') {
+      // Подія з сайту (sendBeacon, text/plain). Відповідь порожня, помилки не важливі для відвідувача.
+      if (c.ok) {
+        try { await saveVisit(env, req.headers.get('User-Agent') || '', JSON.parse((await req.text()).slice(0, 4000))); } catch (e) { console.log('track error', e.message); }
+      }
+      return new Response(null, { status: 204, headers: c.headers });
     }
     if (req.method === 'POST' && url.pathname === '/click') {
       // Клієнт натиснув на сайті «Авто в дорозі» / «Авто по місцю» → одразу повідомлення в групу
