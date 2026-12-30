@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { searchSold } from '@/lib/sold';
 import LotRequestModal from './LotRequest';
 import LotModal from './LotModal';
+import Icon from './Icon';
 
 const fmt = (n) => n.toLocaleString('uk-UA');
 const PLATFORM = { copart: 'Copart', iaai: 'IAAI' };
@@ -45,7 +46,7 @@ export default function SoldSearch({ initial = '' }) {
             {d.images?.[0] ? <img src={d.images[0]} alt={d.title} /> : <div className="sold-noimg">Фото відсутнє</div>}
             <span className={`pill ${st[1]}`}>{st[0]}</span>
             {d.demo && <span className="pill demo">Демо</span>}
-            {d.images?.length > 1 && <span className="count">📷 {d.images.length}</span>}
+            {d.images?.length > 1 && <span className="count"><Icon name="camera" size={14} />{d.images.length}</span>}
           </div>
           <div className="sold-info">
             <span className="src-line">{PLATFORM[d.platform] || d.platform} · лот № {d.lot}</span>

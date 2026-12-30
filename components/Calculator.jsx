@@ -26,9 +26,8 @@ export default function Calculator() {
   return (
     <section className="section" id="calc">
       <div className="container">
-        <span className="eyebrow" data-reveal>Калькулятор · орієнтовно</span>
-        <h2 className="h2" data-reveal>Орієнтовна вартість <span className="grad">пригону авто</span></h2>
-        <p className="lead" data-reveal>Орієнтовний розрахунок у 2 кліки: вкажіть параметри авто й отримайте приблизну вилку бюджету ще до ставки на аукціоні.</p>
+        <h2 className="h2" data-reveal>Орієнтовна вартість пригону авто</h2>
+        <p className="lead" data-reveal>Порахуйте, скільки приблизно коштуватиме авто в Україні.</p>
         <div className="calc-wrap">
           <div className="panel" data-reveal-left style={{ display: 'grid', gap: 26 }}>
             <Range label="Ціна авто на аукціоні" value={s.price} min={2000} max={80000} step={500} onChange={set('price')} fmt={usd} />
@@ -45,7 +44,12 @@ export default function Calculator() {
             <div className="total grad">{usd(lo)} – {usd(hi)}</div>
             <div style={{ height: 26 }} />
             <button className="btn btn-fire" style={{ width: '100%' }} onClick={() => goTo('order')}>Замовити точний розрахунок</button>
-            <p className="note">Розрахунок орієнтовний: ремонт і послуги компанії не враховано. Точна сума залежить від лота, порту, курсу та чинних митних ставок.</p>
+            <ul className="incl">
+              <li><b>Входить:</b> ставка за лот, доставка до порту й до України, {ev ? 'акциз за кВт·год, ПДВ та збір за небезпечний вантаж' : 'мито, акциз і ПДВ'}.</li>
+              <li><b>Не входить:</b> збори аукціону, пенсійний фонд, реєстрація та послуги компанії.</li>
+              <li><b>Ремонт</b> не враховано: його вартість називаємо тільки після оцінки експерта.</li>
+            </ul>
+            <p className="note">Розрахунок орієнтовний. Точна сума залежить від лота, порту, курсу та чинних митних ставок.</p>
           </div>
         </div>
       </div>

@@ -93,7 +93,7 @@ export default function LotModal({ car, onClose, priceLabel = 'Поточна с
           <div className="m-price"><small>{priceLabel}</small><b>${fmt(car.bid)}</b></div>
           <dl>{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
           <div className="m-actions">
-            <button className="btn btn-fire" onClick={() => setAsk('manager')}>💬 Зв’язатися з менеджером</button>
+            <button className="btn btn-fire" onClick={() => setAsk('manager')}>Зв’язатися з менеджером</button>
             <button className="btn" onClick={() => setAsk('order')}>Замовити цей лот</button>
             <button className="btn" onClick={() => setAsk('calc')}>Розрахувати «під ключ»</button>
           </div>

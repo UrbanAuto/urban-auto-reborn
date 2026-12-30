@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { sendLot } from '@/lib/lead';
+import Icon from './Icon';
 import { managerLink } from '@/lib/contact';
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '';
@@ -9,17 +10,17 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '';
 // Три різні заявки по лоту: кожна з власним заголовком, полями й текстом повідомлення менеджеру
 const KINDS = {
   manager: {
-    icon: '💬', title: 'Зв’язатися з менеджером', hint: 'Залиште контакти — менеджер зателефонує й відповість на питання по цьому лоту.',
+    icon: 'chat', title: 'Зв’язатися з менеджером', hint: 'Залиште контакти — менеджер зателефонує й відповість на питання по цьому лоту.',
     submit: 'Передати менеджеру', note: true, noteLabel: 'Ваше питання (необов’язково)', notePh: 'Наприклад: чи є історія ДТП, яка вартість доставки…',
     done: 'Запит передано менеджеру — він зателефонує вам найближчим часом.',
   },
   calc: {
-    icon: '🧮', title: 'Розрахунок «під ключ»', hint: '', plain: true,
+    icon: 'calc', title: 'Розрахунок «під ключ»', hint: '', plain: true,
     submit: 'Отримати розрахунок', note: false,
     done: 'Заявку на розрахунок передано. Менеджер надішле вам повну вартість «під ключ».',
   },
   order: {
-    icon: '🛒', title: 'Замовити цей лот', hint: 'Менеджер перевірить лот, узгодить умови й допоможе зробити ставку на аукціоні.',
+    icon: 'cart', title: 'Замовити цей лот', hint: 'Менеджер перевірить лот, узгодить умови й допоможе зробити ставку на аукціоні.',
     submit: 'Замовити лот', budget: true, budgetLabel: 'Максимальна ставка, $', budgetReq: true, repair: true, note: false,
     done: 'Замовлення отримано. Менеджер зв’яжеться з вами для підтвердження ставки й договору.',
   },
@@ -57,7 +58,7 @@ export default function LotRequestModal({ car, source, kind = 'manager', onClose
         <div className="ask-head">
           <img className="ask-logo" src={`${BASE}/img/logo.png`} alt="" width="44" height="44" />
           <div>
-            <span className="ask-kind">{cfg.icon} {cfg.title}</span>
+            <span className="ask-kind"><Icon name={cfg.icon} size={15} />{cfg.title}</span>
             <b className="ask-car">{car.year} {car.make} {car.model}{car.lot ? ` · лот № ${car.lot}` : ''}</b>
           </div>
           <button className="ask-x" onClick={onClose} aria-label="Закрити" type="button">✕</button>

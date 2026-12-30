@@ -2,7 +2,8 @@
 import { useState } from 'react';
 import { contactLink } from '@/lib/contact';
 import { sendIntent, INTENTS } from '@/lib/lead';
-import { SERVICES, BEFORE_AFTER, CASES, CASE_FILTERS, USP } from '@/lib/data';
+import { SERVICES, BEFORE_AFTER, CASES, CASE_FILTERS, SITE } from '@/lib/data';
+import Icon from './Icon';
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '';
 const fmt = (n) => n.toLocaleString('uk-UA');
@@ -14,12 +15,12 @@ function BeforeAfter({ item }) {
     const r = e.currentTarget.getBoundingClientRect();
     setV(Math.max(1, Math.min(99, ((e.clientX - r.left) / r.width) * 100)));
   };
-  const url = (n) => `url(${BASE}/img/repair/${n}.webp)`;
+  const url = (side) => `url(${BASE}/img/repair/${item.id}-${side}.webp)`;
   return (
     <figure className="ba">
       <div className="ba-wrap" style={{ '--split': `${v}%` }} onPointerDown={(e) => { e.currentTarget.setPointerCapture?.(e.pointerId); move(e); }} onPointerMove={move}>
-        <div className="ba-img ba-after" style={{ backgroundImage: url(item.after) }} />
-        <div className="ba-img ba-before" style={{ backgroundImage: url(item.before) }} />
+        <div className="ba-img ba-after" style={{ backgroundImage: url('after') }} />
+        <div className="ba-img ba-before" style={{ backgroundImage: url('before') }} />
         <div className="ba-divider"><i>‹›</i></div>
         <div className="ba-labels"><span>До</span><span>Після</span></div>
         <input className="ba-range" type="range" min="1" max="99" step="0.5" value={v} style={{ '--p': `${v}%` }} onChange={(e) => setV(+e.target.value)} onPointerDown={(e) => e.stopPropagation()} aria-label={`${item.title}: до і після`} />
@@ -30,33 +31,45 @@ function BeforeAfter({ item }) {
 }
 
 export function Repair() {
+  const [n, setN] = useState(0);
+  const item = BEFORE_AFTER[n];
   return (
     <section className="section" id="repair">
       <div className="container">
-        <span className="eyebrow" data-reveal>Ремонт під ключ</span>
-        <h2 className="h2" data-reveal>Власна команда <span className="grad">відповідає за результат</span></h2>
-        <p className="lead" data-reveal>Ми не передаємо ремонт стороннім СТО без контролю. Власна команда відповідає за результат: від геометрії кузова до полірування перед видачею.</p>
-        <div className="svc-grid" data-stagger>
-          {SERVICES.map((s) => <div className="svc" key={s.title}><i>{s.icon}</i><h3>{s.title}</h3><p>{s.text}</p></div>)}
+        <h2 className="h2" data-reveal>Ремонт: власна команда відповідає за результат</h2>
+        <p className="lead" data-reveal>Ремонт під ключ — за бажанням. Його вартість називаємо тільки після оцінки експерта.</p>
+        <div className="ba-show">
+          <BeforeAfter key={item.id} item={item} />
+          <div className="ba-thumbs" aria-label="Приклади ремонту">
+            {BEFORE_AFTER.map((b, i) => (
+              <button type="button" key={b.id} className={i === n ? 'on' : ''} aria-pressed={i === n} onClick={() => setN(i)}>
+                <img src={`${BASE}/img/repair/${b.id}-thumb.webp`} alt={`${b.title} після ремонту`} width="200" height="150" loading="lazy" />
+                <span>{b.title}</span>
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="ba-grid" data-stagger>
-          {BEFORE_AFTER.map((b) => <BeforeAfter key={b.title} item={b} />)}
-        </div>
+        <ul className="svc-list">
+          {SERVICES.map((s) => <li key={s.title}><i><Icon name={s.icon} /></i><div><b>{s.title}</b><p>{s.text}</p></div></li>)}
+        </ul>
       </div>
     </section>
   );
 }
 
+const CASES_FIRST = 6;
+
 export function Cases() {
   const [f, setF] = useState('all');
-  const list = CASES.filter((c) => f === 'all' || c.tags.includes(f));
+  const [all, setAll] = useState(false);
+  const full = CASES.filter((c) => f === 'all' || c.tags.includes(f));
+  const list = all ? full : full.slice(0, CASES_FIRST);
   return (
     <section className="section alt" id="cases">
       <div className="container">
-        <span className="eyebrow" data-reveal>Кейси</span>
-        <h2 className="h2" data-reveal>Приклади <span className="grad">пригнаних авто</span></h2>
-        <p className="lead" data-reveal>Реальні авто наших клієнтів: з якого аукціону, у якому місті, за скільки днів і скільки вдалося заощадити.</p>
-        <div className="tabs" data-reveal>
+        <h2 className="h2" data-reveal>Приклади пригнаних авто</h2>
+        <p className="lead" data-reveal>Реальні авто наших клієнтів. Економію рахуємо порівняно з цінами на такі самі авто на українському ринку.</p>
+        <div className="tabs">
           {CASE_FILTERS.map((x) => <button key={x.id} className={`tab ${f === x.id ? 'active' : ''}`} onClick={() => setF(x.id)}>{x.label}</button>)}
         </div>
         <div className="case-grid">
@@ -68,26 +81,33 @@ export function Cases() {
               </div>
               <div className="case-body">
                 <h3>{c.name} / {c.year}</h3>
-                <div className="case-meta"><span>📍 {c.city}</span><span>⏱ {c.days} дн.</span></div>
-                <span className="save"><small>економія</small> ${fmt(c.saved)}</span>
+                <div className="case-meta"><span><Icon name="pin" size={14} />{c.city}</span><span><Icon name="clock" size={14} />{c.days} дн.</span></div>
+                <span className="save"><small>дешевше ринку на</small> ${fmt(c.saved)}</span>
               </div>
             </article>
           ))}
         </div>
+        {full.length > list.length && <div style={{ textAlign: 'center', marginTop: 24 }}><button type="button" className="btn" onClick={() => setAll(true)}>Показати ще {full.length - list.length}</button></div>}
       </div>
     </section>
   );
 }
 
-export function WhyUs() {
+export function Team() {
   return (
-    <section className="section" id="usp">
+    <section className="section" id="team">
       <div className="container">
-        <span className="eyebrow" data-reveal>Чому обирають нас</span>
-        <h2 className="h2" data-reveal>Керуємо ризиком <span className="grad">клієнта</span></h2>
-        <p className="lead" data-reveal>Ми не просто веземо авто. Ми контролюємо кожну витрату і відповідаємо за результат підписом у договорі.</p>
-        <div className="usp-grid" data-stagger>
-          {USP.map((u) => <div className="usp" key={u.title}><i>{u.icon}</i><h3>{u.title}</h3><p>{u.text}</p></div>)}
+        <h2 className="h2" data-reveal>Наша команда</h2>
+        <p className="lead" data-reveal>Люди, які підбирають і супроводжують ваше авто. Офіс: {SITE.address}.</p>
+        <div className="team-top">
+          <img className="team-office" src={`${BASE}/img/team/office.webp`} srcSet={`${BASE}/img/team/office-s.webp 720w, ${BASE}/img/team/office.webp 1280w`} sizes="(max-width: 900px) 100vw, 760px" width="1280" height="960" alt="Команда Urban Auto в офісі в Києві" loading="lazy" />
+          <figure className="team-lead">
+            <img src={`${BASE}/img/team/nikita.webp`} width="540" height="720" alt="Нікіта, керівник відділу продажів Urban Auto" loading="lazy" />
+            <figcaption><b>Нікіта</b><span>Керівник відділу продажів</span><p>Контролює якість і роботу менеджерів, оформлює документи на авто.</p></figcaption>
+          </figure>
+        </div>
+        <div className="team-row scroller">
+          {Array.from({ length: 9 }, (_, i) => <img key={i} src={`${BASE}/img/team/m${i + 1}.webp`} width="420" height="560" alt="Співробітник команди Urban Auto" loading="lazy" />)}
         </div>
       </div>
     </section>
@@ -139,45 +159,24 @@ export function IntentPanel({ kinds, source }) {
 }
 
 export function LiveCars() {
-  const [st, open, submit] = useIntent('Головна · мапа');
-  const pick = (kind) => { open(kind); document.getElementById('live-cards')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
-  const pin = (x, y, label, sub, kind) => (
-    <g className={`pin ${kind}`} role="button" tabIndex={0} aria-label={label} onClick={() => pick(kind)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && pick(kind)}>
-      <circle cx={x} cy={y} r="22" className="pin-pulse" />
-      <circle cx={x} cy={y} r="11" className="pin-dot" />
-      <text x={x} y={y - 34} textAnchor="middle" className="pin-label">{label}</text>
-      <text x={x} y={y + 40} textAnchor="middle" className="pin-sub">{st[kind] === 'done' ? '✓ передано менеджеру' : sub}</text>
-    </g>
-  );
+  const [st, open, submit] = useIntent('Головна');
+  const cards = [
+    ['transit', 'ship', 'Авто в дорозі', 'Вже викуплені й їдуть до України. Підберемо під ваш бюджет і скажемо, коли буде в Києві.'],
+    ['onsite', 'pin', 'Авто по місцю', 'Готові авто в Україні: можна оглянути наживо й забрати без очікування доставки.'],
+  ];
   return (
-    <section className="section" id="live">
+    <section className="section tight" id="live">
       <div className="container">
-        <span className="eyebrow" data-reveal>Авто в наявності</span>
-        <h2 className="h2" data-reveal>Авто в дорозі <span className="grad">та по місцю</span></h2>
-        <p className="lead" data-reveal>Обирайте, як вам зручніше: забронювати авто, яке вже їде до України, або подивитися готове авто в Києві. Натисніть на мапі або на кнопці — менеджер одразу отримає ваш запит.</p>
-        <div className="live-map" data-reveal>
-          <svg viewBox="0 0 800 320" role="img" aria-label="Мапа: аукціон у США, авто в дорозі, авто по місцю в Києві">
-            <defs><linearGradient id="routeGrad" x1="0" x2="1"><stop offset="0" stopColor="#b44848" /><stop offset=".6" stopColor="#e26a6a" /><stop offset="1" stopColor="#ffc4c4" /></linearGradient></defs>
-            <path d="M70 230 C 200 80, 330 70, 410 130 S 600 250, 680 190" className="route-base" />
-            <path d="M70 230 C 200 80, 330 70, 410 130 S 600 250, 680 190" className="route-live" />
-            <g className="node-static"><circle cx="70" cy="230" r="9" /><text x="70" y="262" textAnchor="middle">США · аукціон</text></g>
-            {pin(410, 130, 'Авто в дорозі', 'їде до України', 'transit')}
-            {pin(680, 190, 'Авто по місцю', 'Київ · готове авто', 'onsite')}
-          </svg>
-        </div>
-        <div className="live-grid" id="live-cards" data-stagger>
-          <div className="live-card">
-            <i>🚢</i>
-            <h3>Авто в дорозі</h3>
-            <p>Авто, які вже викуплені й їдуть до України. Підберемо варіант під ваш бюджет і скажемо, коли він буде в Києві. Так ви економите час і бачите авто ще до розмитнення.</p>
-            <IntentButton kind="transit" st={st} open={open} submit={submit} />
-          </div>
-          <div className="live-card">
-            <i>📍</i>
-            <h3>Авто по місцю</h3>
-            <p>Готові авто, які вже в Україні: можна приїхати на огляд, оцінити стан наживо й забрати швидше, без очікування доставки.</p>
-            <IntentButton kind="onsite" st={st} open={open} submit={submit} />
-          </div>
+        <h2 className="h2" data-reveal>Авто в дорозі та по місцю</h2>
+        <div className="live-grid" id="live-cards">
+          {cards.map(([kind, icon, title, text]) => (
+            <div className="live-card" key={kind}>
+              <i><Icon name={icon} /></i>
+              <h3>{title}</h3>
+              <p>{text}</p>
+              <IntentButton kind={kind} st={st} open={open} submit={submit} />
+            </div>
+          ))}
         </div>
       </div>
     </section>

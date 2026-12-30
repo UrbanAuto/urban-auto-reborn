@@ -41,8 +41,8 @@ export function formatLead(d) {
     ['🌍 Країна', d.country],
     ['📅 Рік від', d.year],
     ['💰 Бюджет до', d.budget ? `$${d.budget}` : ''],
-    ['🛠 Ремонт під ключ', d.repair ? 'так' : 'ні'],
-    ['💬 Побажання', d.note],
+    ['🛠 Ремонт під ключ', d.repair === undefined ? '' : d.repair ? 'так' : 'ні'],
+    ['💬 Шукає / побажання', d.note],
   ].filter(([, v]) => v);
   const time = new Date().toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
   return `<b>${kind}</b>\n\n${rows.map(([k, v]) => `${k}: <b>${esc(v)}</b>`).join('\n')}\n\n<i>Сайт Urban Auto · ${time}</i>`;
@@ -159,7 +159,7 @@ export default {
       type: body.type === 'consult' ? 'consult' : 'order',
       name: clip(body.name, 80), phone: clip(body.phone, 24),
       make: body.make, model: body.model, country: clip(body.country, 30), year: clip(body.year, 4),
-      budget: clip(body.budget, 9).replace(/\D/g, ''), repair: !!body.repair, note: clip(body.note, 600),
+      budget: clip(body.budget, 9).replace(/\D/g, ''), repair: body.repair === undefined ? undefined : !!body.repair, note: clip(body.note, 600),
     };
     if (!d.name || !/^\+?[0-9\s\-()]{10,18}$/.test(d.phone)) return json({ error: 'invalid', message: 'Вкажіть ім’я та коректний телефон.' }, 422, c.headers);
 

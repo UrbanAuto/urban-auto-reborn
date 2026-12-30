@@ -1,10 +1,9 @@
 import '../../globals.css';
-import { Space_Grotesk, Manrope } from 'next/font/google';
+import { Manrope } from 'next/font/google';
 import { SITE_URL } from '@/lib/seo';
 import Analytics from '@/components/Analytics';
 
 // Окремий кореневий layout: сторінка компанії англійською (<html lang="en">)
-const display = Space_Grotesk({ subsets: ['latin'], variable: '--f-display', weight: ['500', '700'], display: 'swap' });
 const body = Manrope({ subsets: ['latin', 'cyrillic'], variable: '--f-body', display: 'swap' });
 
 const TITLE = 'Company information — URBAN AUTO LLC';
@@ -41,7 +40,7 @@ const LLC = {
 
 export default function CompanyLayout({ children }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${display.variable} ${body.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${body.variable}`}>
       <head>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(LLC) }} />
       </head>

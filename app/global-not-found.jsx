@@ -1,7 +1,6 @@
 import './globals.css';
-import { Space_Grotesk, Manrope } from 'next/font/google';
+import { Manrope } from 'next/font/google';
 
-const display = Space_Grotesk({ subsets: ['latin'], variable: '--f-display', weight: ['500', '700'], display: 'swap' });
 const body = Manrope({ subsets: ['latin', 'cyrillic'], variable: '--f-body', display: 'swap' });
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '';
@@ -10,7 +9,7 @@ export const metadata = { title: 'Сторінку не знайдено — Urb
 
 export default function GlobalNotFound() {
   return (
-    <html lang="uk" className={`${display.variable} ${body.variable}`}>
+    <html lang="uk" className={`${body.variable}`}>
       <body>
         <main className="notfound">
           <img src={`${BASE}/img/logo.png`} alt="Urban Auto" width="96" height="96" />

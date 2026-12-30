@@ -1,12 +1,39 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { SOLD_API } from '@/lib/sold';
+import { MAKES } from '@/lib/data';
 import CarCard from './CarCard';
 import LotModal from './LotModal';
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '';
+const YEARS = Array.from({ length: 12 }, (_, i) => new Date().getFullYear() - i);
 
-/** Вітрина на головній: три найближчі торги наживо (лише ще не минулі) + перехід до каталогу. */
+/** Швидкий пошук: відкриває каталог із вибраними фільтрами. */
+function QuickSearch() {
+  const [f, setF] = useState({ make: '', country: 'all', year: '', budget: '' });
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const submit = (e) => {
+    e.preventDefault();
+    const p = new URLSearchParams();
+    Object.entries(f).forEach(([k, v]) => { if (v && v !== 'all') p.set(k, v); });
+    window.location.href = `${BASE}/catalog/${p.toString() ? `?${p}` : ''}`;
+  };
+  return (
+    <form className="search" onSubmit={submit}>
+      <div className="field"><label>Марка</label>
+        <select aria-label="Марка" value={f.make} onChange={set('make')}><option value="">Будь-яка</option>{MAKES.map((m) => <option key={m}>{m}</option>)}</select></div>
+      <div className="field"><label>Країна</label>
+        <select aria-label="Країна" value={f.country} onChange={set('country')}><option value="all">Усі країни</option><option value="usa">США</option><option value="canada">Канада</option><option value="europe">Європа</option></select></div>
+      <div className="field"><label>Рік від</label>
+        <select aria-label="Рік від" value={f.year} onChange={set('year')}><option value="">Будь-який</option>{YEARS.map((y) => <option key={y}>{y}</option>)}</select></div>
+      <div className="field"><label>Бюджет до, $</label>
+        <input type="number" inputMode="numeric" min="0" step="500" aria-label="Бюджет до, $" placeholder="напр. 25000" value={f.budget} onChange={set('budget')} /></div>
+      <button className="btn btn-fire" type="submit">Знайти авто</button>
+    </form>
+  );
+}
+
+/** Вітрина на головній: три найближчі торги наживо (лише ще не минулі) + пошук і перехід до каталогу. */
 export default function Catalog() {
   const [list, setList] = useState([]);
   const [open, setOpen] = useState(null);
@@ -26,11 +53,11 @@ export default function Catalog() {
   return (
     <section className="section" id="catalog">
       <div className="container">
-        <span className="eyebrow" data-reveal>Каталог</span>
-        <h2 className="h2" data-reveal>Найближчі торги <span className="grad">на аукціонах</span></h2>
-        <p className="lead" data-reveal>Підбірка лотів Copart та IAAI з найближчою датою торгів. Весь каталог із пошуком і фільтрами — на окремій сторінці.</p>
-        {list.length > 0 && <div className="cars" style={{ marginTop: 40 }}>{list.map((c) => <CarCard key={c.id} c={c} onOpen={setOpen} />)}</div>}
-        <div style={{ textAlign: 'center', marginTop: 44 }} data-reveal>
+        <h2 className="h2" data-reveal>Найближчі торги на аукціонах</h2>
+        <p className="lead" data-reveal>Живі лоти Copart та IAAI. Шукайте за маркою, роком і бюджетом.</p>
+        <QuickSearch />
+        {list.length > 0 && <div className="cars scroller">{list.map((c) => <CarCard key={c.id} c={c} onOpen={setOpen} />)}</div>}
+        <div style={{ textAlign: 'center', marginTop: 28 }}>
           <a className="btn btn-fire" href={`${BASE}/catalog/`}>Усі автомобілі →</a>
         </div>
       </div>
