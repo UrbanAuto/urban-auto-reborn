@@ -1,7 +1,8 @@
 // Cloudflare Worker: приймає заявки з форми сайту й надсилає їх у Telegram-групу через бота.
 //   POST /lead   JSON → повідомлення в групу
 //   POST /track  подія перегляду сторінки → D1 (аналітика, див. stats.js)
-//   щогодини cron: о REPORT_HOUR (Київ) надсилає звіт за вчора; у групі працює /zvit
+//   щогодини cron: о REPORT_HOUR (Київ) надсилає звіт за вчора ОСОБИСТО власнику (не в групу);
+//   власник підключається одноразовим посиланням t.me/<бот>?start=zvit_<код> (код лежить у D1, meta.pair_code)
 //   GET  /       → "ok" (перевірка, що Worker живий)
 // Змінні (Settings → Variables and Secrets):
 //   TELEGRAM_BOT_TOKEN  (Secret)  токен від @BotFather
@@ -76,16 +77,34 @@ async function toGroup(env, text, chat) {
 }
 
 // Бот не веде діалог: лише записує в групу, що клієнт натиснув (/start transit | onsite), і коротко підтверджує
+const getMeta = async (env, key) => (await env.DB.prepare('SELECT value FROM meta WHERE key = ?1').bind(key).first())?.value || '';
+const setMeta = (env, key, value) => env.DB.prepare('INSERT INTO meta (key, value) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value = ?2').bind(key, value).run();
+const reportChat = async (env) => String(env.REPORT_CHAT_ID || (await getMeta(env, 'report_chat')));
+
+/** Особисті команди власника сайту: підключення звітів і /zvit. Чужим звіт не показуємо. */
+async function ownerCommand(env, chat, text) {
+  const pair = /^\/start\s+zvit_([A-Za-z0-9]{8,40})$/.exec(text);
+  if (pair) {
+    const code = await getMeta(env, 'pair_code');
+    if (!code || pair[1] !== code) { await toGroup(env, 'Це посилання вже не діє.', chat); return true; }
+    await setMeta(env, 'report_chat', chat);
+    await env.DB.prepare("DELETE FROM meta WHERE key = 'pair_code'").run();
+    await toGroup(env, '✅ Готово. Звіт по сайту приходитиме сюди щодня о 9:00 за вчора.\n/zvit — за сьогодні, /zvit_vchora — за вчора.', chat);
+    await toGroup(env, await report(env, kyiv().day), chat);
+    return true;
+  }
+  if (chat !== (await reportChat(env))) return false;
+  const cmd = /^\/zvit(_vchora)?(@\w+)?(\s|$)/i.exec(text);
+  if (cmd) { await toGroup(env, await report(env, cmd[1] ? dayBefore(kyiv().day) : kyiv().day), chat); return true; }
+  if (text === '/start') { await toGroup(env, '/zvit — звіт за сьогодні, /zvit_vchora — за вчора.', chat); return true; }
+  return false;
+}
+
 async function handleUpdate(env, update) {
   const m = update.message;
-  const text = String(m?.text || '');
-  // /zvit — звіт за сьогодні, /zvit_vchora — за вчора; відповідаємо лише в групі заявок (або в чаті звітів)
-  const cmd = /^\/zvit(_vchora)?(@\w+)?(\s|$)/i.exec(text);
-  if (cmd && env.DB && [String(env.TELEGRAM_CHAT_ID), String(env.REPORT_CHAT_ID)].includes(String(m.chat?.id))) {
-    await toGroup(env, await report(env, cmd[1] ? dayBefore(kyiv().day) : kyiv().day), String(m.chat.id));
-    return;
-  }
+  const text = String(m?.text || '').trim();
   if (!m || m.chat?.type !== 'private') return; // у групі та на інші повідомлення бот мовчить
+  if (env.DB && (await ownerCommand(env, String(m.chat.id), text))) return;
   if (!text.startsWith('/start')) return;
   const intent = INTENTS[text.split(/\s+/)[1] || ''];
   await toGroup(env, `🔔 <b>Клієнт натиснув на сайті:</b> ${intent || 'відкрив бота'}\n👤 ${who(m.from)}\n<i>Сайт Urban Auto</i>`);
@@ -93,16 +112,16 @@ async function handleUpdate(env, update) {
 }
 
 export default {
-  // Щогодини: о REPORT_HOUR за Києвом один раз надсилаємо звіт за вчора й прибираємо дані, старші 90 днів
+  // Щогодини: о REPORT_HOUR за Києвом один раз надсилаємо власнику звіт за вчора й прибираємо дані, старші 90 днів
   async scheduled(event, env) {
     const now = kyiv();
     if (!env.DB || now.hour !== Number(env.REPORT_HOUR || 9)) return;
-    const sent = await env.DB.prepare("SELECT value FROM meta WHERE key = 'last_report'").first();
-    if (sent?.value === now.day) return;
-    const r = await toGroup(env, await report(env, dayBefore(now.day)), env.REPORT_CHAT_ID);
-    if (!r.ok) { console.log('report send failed', r.status); return; }
-    await env.DB.prepare("INSERT INTO meta (key, value) VALUES ('last_report', ?1) ON CONFLICT(key) DO UPDATE SET value = ?1").bind(now.day).run();
     await env.DB.prepare('DELETE FROM visits WHERE ts < ?1').bind(Date.now() - 90 * 86400000).run();
+    const to = await reportChat(env);
+    if (!to || (await getMeta(env, 'last_report')) === now.day) return; // без отримувача нікуди не шлемо (у групу — ні)
+    const r = await toGroup(env, await report(env, dayBefore(now.day)), to);
+    if (!r.ok) { console.log('report send failed', r.status); return; }
+    await setMeta(env, 'last_report', now.day);
   },
   async fetch(req, env) {
     const c = cors(req, env);

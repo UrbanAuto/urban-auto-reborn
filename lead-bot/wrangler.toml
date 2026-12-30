@@ -7,7 +7,7 @@ compatibility_date = "2024-11-01"
 ALLOWED_ORIGINS = "https://urbanauto.github.io,https://urban-auto.com.ua,https://www.urban-auto.com.ua"
 # Група «Urban Auto — заявки» (бот @UrbanAutoLeads_bot уже в групі)
 TELEGRAM_CHAT_ID = "-5599343646"
-# Година щоденного звіту аналітики (за Києвом); REPORT_CHAT_ID можна задати, щоб слати не в групу, а в інший чат
+# Година щоденного звіту аналітики (за Києвом). Звіт іде особисто власнику, не в групу
 REPORT_HOUR = "9"
 
 [[d1_databases]]
