@@ -1,7 +1,7 @@
 import SoldPage from '@/components/SoldPage';
 import { SOLD_FAQ } from '@/lib/soldFaq';
 
-const title = 'За скільки продано авто на аукціоні США — перевірити по VIN | Urban Auto';
+const title = 'За скільки продано авто на аукціоні США — перевірити по VIN';
 const description = 'Дізнайтеся, за скільки продали авто на Copart чи IAAI: ціна продажу, дата, пробіг і пошкодження за VIN або номером лота. Історія продажу авто з США.';
 
 export const metadata = {
