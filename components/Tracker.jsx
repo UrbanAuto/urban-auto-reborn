@@ -10,16 +10,23 @@ export default function Tracker() {
     if (!startVisit()) return undefined;
     const blocks = [...document.querySelectorAll('main > section, main > .hero')];
     const label = (el) => (el.classList.contains('hero') ? 'Перший екран' : NAMES[el.id] || el.querySelector('h1,h2')?.textContent.trim().slice(0, 40) || '');
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => {
-        if (!e.isIntersecting) return;
-        const name = label(e.target);
-        if (name) markSection(blocks.indexOf(e.target), name);
-        io.unobserve(e.target);
-      });
-    }, { rootMargin: '0px 0px -35% 0px' });
-    blocks.forEach((b) => io.observe(b));
-    const scroll = () => markScroll(Math.round(((window.scrollY + window.innerHeight) / document.body.scrollHeight) * 100));
+    // Блок вважається побаченим, коли він доїхав до верхніх двох третин екрана
+    const done = new Set();
+    const check = () => blocks.forEach((el, i) => {
+      if (done.has(i)) return;
+      const r = el.getBoundingClientRect();
+      if (r.top >= window.innerHeight * 0.65 || r.bottom <= 0) return;
+      done.add(i);
+      const name = label(el);
+      if (name) markSection(i, name);
+    });
+    let last = 0; let tail;
+    const scroll = () => {
+      markScroll(Math.round(((window.scrollY + window.innerHeight) / document.body.scrollHeight) * 100));
+      clearTimeout(tail); tail = setTimeout(check, 150);
+      if (Date.now() - last > 200) { last = Date.now(); check(); }
+    };
+    check();
     const vis = () => markVisible(document.visibilityState === 'visible');
     const leave = () => markVisible(false);
     window.addEventListener('scroll', scroll, { passive: true });
@@ -27,7 +34,7 @@ export default function Tracker() {
     window.addEventListener('pagehide', leave);
     const timers = [setTimeout(send, 8000), setTimeout(send, 30000)];
     return () => {
-      io.disconnect(); timers.forEach(clearTimeout);
+      clearTimeout(tail); timers.forEach(clearTimeout);
       window.removeEventListener('scroll', scroll);
       document.removeEventListener('visibilitychange', vis);
       window.removeEventListener('pagehide', leave);
