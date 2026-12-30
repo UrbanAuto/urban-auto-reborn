@@ -98,17 +98,8 @@ export function Team() {
     <section className="section" id="team">
       <div className="container">
         <h2 className="h2" data-reveal>Наша команда</h2>
-        <p className="lead" data-reveal>Люди, які підбирають і супроводжують ваше авто. Офіс: {SITE.address}.</p>
-        <div className="team-top">
-          <img className="team-office" src={`${BASE}/img/team/office.webp`} srcSet={`${BASE}/img/team/office-s.webp 720w, ${BASE}/img/team/office.webp 1280w`} sizes="(max-width: 900px) 100vw, 760px" width="1280" height="960" alt="Команда Urban Auto в офісі в Києві" loading="lazy" />
-          <figure className="team-lead">
-            <img src={`${BASE}/img/team/nikita.webp`} width="540" height="720" alt="Нікіта, керівник відділу продажів Urban Auto" loading="lazy" />
-            <figcaption><b>Нікіта</b><span>Керівник відділу продажів</span><p>Контролює якість і роботу менеджерів, оформлює документи на авто.</p></figcaption>
-          </figure>
-        </div>
-        <div className="team-row scroller">
-          {Array.from({ length: 9 }, (_, i) => <img key={i} src={`${BASE}/img/team/m${i + 1}.webp`} width="420" height="560" alt="Співробітник команди Urban Auto" loading="lazy" />)}
-        </div>
+        <p className="lead" data-reveal>Люди, які підбирають і супроводжують ваше авто. Офіс: <a className="team-addr" href={SITE.mapsLink} target="_blank" rel="noopener">{SITE.address}</a>.</p>
+        <img className="team-photo" data-reveal src={`${BASE}/img/team/office.webp`} srcSet={`${BASE}/img/team/office-s.webp 720w, ${BASE}/img/team/office.webp 1280w`} sizes="(max-width: 1200px) 100vw, 1150px" width="1280" height="960" alt="Команда Urban Auto в офісі в Києві" loading="lazy" />
       </div>
     </section>
   );

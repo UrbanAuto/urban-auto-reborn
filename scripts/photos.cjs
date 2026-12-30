@@ -1,4 +1,4 @@
-// Готує фото для сайту з папок МИ/, repair/ та team.jpg: стискає, обрізає, прибирає метадані.
+// Готує фото для сайту з папки repair/ та team.jpg: стискає, обрізає, прибирає метадані.
 // Запуск з кореня проєкту: node scripts/photos.cjs
 const sharp = require('sharp');
 const fs = require('fs');
@@ -9,15 +9,6 @@ const webp = (src, file, w, h, position = 'centre', q = 78) =>
 
 (async () => {
   fs.mkdirSync(out('team'), { recursive: true });
-  const src = (n) => `МИ/photo_${n}_2026-12-30_15-41-17.jpg`;
-  await sharp('team.jpg').rotate().resize(1280, 960, { fit: 'cover' }).webp({ quality: 76 }).toFile(out('team/office.webp'));
-  await sharp('team.jpg').rotate().resize(720, 540, { fit: 'cover' }).webp({ quality: 74 }).toFile(out('team/office-s.webp'));
-  // Нікіта — зі скриншота телефона: прибираємо рядок стану та кнопки навігації
-  const cut = await sharp(src(11)).extract({ left: 0, top: 200, width: 591, height: 820 }).toBuffer();
-  await webp(cut, 'team/nikita.webp', 540, 720, 'top', 80);
-  let i = 0;
-  for (const n of [7, 8, 1, 3, 4, 2, 10, 5, 6]) await webp(src(n), `team/m${++i}.webp`, 420, 560, 'top', 74);
-
   const pairs = [
     ['mercedes', 'mercedes-gls-before.jpg', 'mercedes-gls-after.jpg'], ['lincoln', 'lincoln-before.jpg', 'lincoln-after.jpg'],
     ['camaro', 'camaro-before.jpg', 'camaro-after.jpg'], ['tesla', 'tesla-before.jpg', 'tesla-after.jpg', 'centre', { left: 117, top: 712, width: 1300, height: 975 }], // авто по центру кадру

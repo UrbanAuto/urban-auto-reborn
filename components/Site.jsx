@@ -6,7 +6,7 @@ import Catalog from './Catalog';
 import Order from './Order';
 import Calculator from './Calculator';
 import Process from './Process';
-import { Repair, Cases, LiveCars } from './Extras';
+import { Repair, Cases, Team, LiveCars } from './Extras';
 import { About, SoldTeaser, SeoText, Auctions, Reviews, Faq, Contacts, Footer } from './Sections';
 
 export default function Site() {
@@ -24,6 +24,7 @@ export default function Site() {
         <Cases />
         <Repair />
         <Process />
+        <Team />
         <Reviews />
         <Faq />
         <SoldTeaser />
