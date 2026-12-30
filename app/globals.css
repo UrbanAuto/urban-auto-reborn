@@ -312,14 +312,9 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 .auc p { color: var(--muted); font-size: 14px; margin-top: 8px; }
 
 /* Reviews */
-.rev-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 26px; }
-.rev { padding: 22px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 16px; }
-.stars { color: var(--gold); letter-spacing: 3px; }
-.rev p { font-size: 15.5px; color: #2a2e3a; }
-.who { display: flex; align-items: center; gap: 14px; margin-top: auto; }
+.rev-grid { columns: 3; column-gap: 16px; margin-top: 26px; }
+.rev-shot { display: block; width: 100%; height: auto; margin-bottom: 16px; break-inside: avoid; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
 .avatar { width: 46px; height: 46px; border-radius: 50%; background: var(--fire); color: #fff; display: grid; place-items: center; font-weight: 800; }
-.who b { display: block; font-size: 15px; }
-.who span { color: var(--muted); font-size: 13px; }
 /* Питання: ліворуч заголовок і зв'язок з менеджером (їде разом зі сторінкою), праворуч список */
 .faq { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 40px; align-items: start; }
 .faq-side { position: sticky; top: 110px; display: grid; gap: 22px; }
@@ -380,7 +375,7 @@ a.c-card:hover { border-color: rgba(180,72,72,.5); transform: translateY(-4px); 
 }
 @media (max-width: 1024px) {
   .cars { grid-template-columns: repeat(2, 1fr); } .auc-grid { grid-template-columns: repeat(2, 1fr); }
-  .case-grid { grid-template-columns: repeat(2, 1fr); } .usp-grid, .rev-grid, .steps, .svc-list { grid-template-columns: repeat(2, 1fr); }
+  .case-grid { grid-template-columns: repeat(2, 1fr); } .usp-grid, .steps, .svc-list { grid-template-columns: repeat(2, 1fr); } .rev-grid { columns: 2; }
   .stats.five { grid-template-columns: repeat(3, 1fr); }
   .hero-in, .ba-show { grid-template-columns: minmax(0, 1fr); } .hero-photo { max-width: 640px; }
   .search { grid-template-columns: repeat(2, 1fr); } .search .btn { grid-column: 1 / -1; padding-block: 16px; }
@@ -388,7 +383,7 @@ a.c-card:hover { border-color: rgba(180,72,72,.5); transform: translateY(-4px); 
   .stats { grid-template-columns: repeat(2, 1fr); } .contact-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 720px) {
-  .cars, .usp-grid, .steps, .rev-grid { grid-template-columns: 1fr; }
+  .cars, .usp-grid, .steps { grid-template-columns: 1fr; } .rev-grid { columns: 1; }
   .case-grid, #cases .case-grid, .contact-grid, .auc-grid, .stats, .stats.five, .svc-list { grid-template-columns: 1fr 1fr; gap: 10px; }
   #cases .case-img { aspect-ratio: 4 / 3; }
   .stats.five .stat:last-child { grid-column: 1 / -1; }
@@ -403,6 +398,7 @@ a.c-card:hover { border-color: rgba(180,72,72,.5); transform: translateY(-4px); 
   /* Картки, що гортаються вбік: сторінка коротша */
   .scroller { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin-inline: -20px; padding: 2px 20px 12px; scroll-padding-inline: 20px; }
   .scroller > * { flex: 0 0 84%; min-width: 0; scroll-snap-align: start; }
+  .rev-grid.scroller > * { flex-basis: 92%; align-self: flex-start; margin-bottom: 0; }
   .ba-thumbs { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -20px; padding: 0 20px 8px; scroll-padding-inline: 20px; }
   .ba-thumbs button { flex: 0 0 108px; scroll-snap-align: start; }
   .svc-list li { flex-direction: column; gap: 8px; }

@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import { AUCTIONS, REVIEWS, FAQ, FAQ_TOP, USP, SITE } from '@/lib/data';
 import { viberLink, whatsappLink } from '@/lib/contact';
 import { Brand } from './Header';
-import Avatar from './Avatars';
 import Icon from './Icon';
 import { SEO_PAGES } from '@/lib/seoPages';
 
@@ -87,18 +86,12 @@ export function Reviews() {
   return (
     <section className="section tight" id="reviews">
       <div className="container">
-        <h2 className="h2" data-reveal>Відгуки клієнтів</h2>
+        <h2 className="h2" data-reveal>Відгуки клієнтів у Google</h2>
         <div className="rev-grid scroller">
           {REVIEWS.map((r) => (
-            <div className="rev" key={r.name}>
-              <div className="stars">{'★'.repeat(r.stars)}</div>
-              <p>«{r.text}»</p>
-              <div className="who"><Avatar kind={r.avatar} name={r.name} /><div><b>{r.name}</b><span>{r.city}</span></div></div>
-            </div>
+            <img key={r.img} className="rev-shot" src={`${BASE}/img/reviews/${r.img}.webp`} width="832" height={r.h} loading="lazy"
+              alt={`Відгук у Google, 5 зірок. ${r.name}: ${r.text}`} />
           ))}
-        </div>
-        <div style={{ textAlign: 'center', marginTop: 24 }}>
-          <a className="btn" href={SITE.mapsLink} target="_blank" rel="noopener noreferrer">Відгуки про нас у Google</a>
         </div>
       </div>
     </section>
