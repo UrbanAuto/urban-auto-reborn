@@ -43,7 +43,7 @@ export default function Header({ home = true }) {
           <nav className="nav">
             {NAV.map((n) => <a key={n.id} className={n.page && !n.plain ? 'nav-cat' : ''} href={href(n)} onClick={(e) => click(e, n)}>{n.label}</a>)}
           </nav>
-          <button className={`burger ${open ? 'open' : ''}`} onClick={() => setOpen(!open)} aria-label="Меню"><span /><span /><span /></button>
+          <button className={`burger ${open ? 'open' : ''}`} onClick={() => setOpen(!open)} aria-label="Меню" aria-expanded={open}><span /><span /><span /></button>
         </div>
       </header>
       <div className={`mobile-menu ${open ? 'open' : ''}`}>

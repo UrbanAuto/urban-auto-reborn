@@ -23,11 +23,11 @@ function QuickSearch() {
       <div className="field"><label>Марка</label>
         <select aria-label="Марка" value={f.make} onChange={set('make')}><option value="">Будь-яка</option>{MAKES.map((m) => <option key={m}>{m}</option>)}</select></div>
       <div className="field"><label>Країна</label>
-        <select aria-label="Країна" value={f.country} onChange={set('country')}><option value="all">Усі країни</option><option value="usa">США</option><option value="canada">Канада</option><option value="europe">Європа</option></select></div>
+        <select aria-label="Країна" value={f.country} onChange={set('country')}><option value="all">Усі країни</option><option value="usa">США</option><option value="canada">Канада</option>{!SOLD_API && <option value="europe">Європа</option>}</select></div>
       <div className="field"><label>Рік від</label>
         <select aria-label="Рік від" value={f.year} onChange={set('year')}><option value="">Будь-який</option>{YEARS.map((y) => <option key={y}>{y}</option>)}</select></div>
-      <div className="field"><label>Бюджет до, $</label>
-        <input type="number" inputMode="numeric" min="0" step="500" aria-label="Бюджет до, $" placeholder="напр. 25000" value={f.budget} onChange={set('budget')} /></div>
+      <div className="field"><label>Ставка до, $</label>
+        <input type="number" inputMode="numeric" min="0" step="500" aria-label="Ставка до, $" placeholder="напр. 25000" value={f.budget} onChange={set('budget')} /></div>
       <button className="btn btn-fire" type="submit">Знайти авто</button>
     </form>
   );
@@ -54,7 +54,7 @@ export default function Catalog() {
     <section className="section" id="catalog">
       <div className="container">
         <h2 className="h2" data-reveal>Найближчі торги на аукціонах</h2>
-        <p className="lead" data-reveal>Живі лоти Copart та IAAI. Шукайте за маркою, роком і бюджетом.</p>
+        <p className="lead" data-reveal>Живі лоти Copart та IAAI. Шукайте за маркою, роком і ставкою.</p>
         <QuickSearch />
         {list.length > 0 && <div className="cars scroller">{list.map((c) => <CarCard key={c.id} c={c} onOpen={setOpen} />)}</div>}
         <div style={{ textAlign: 'center', marginTop: 28 }}>

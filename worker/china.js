@@ -136,13 +136,15 @@ export function cleanTitle(value, make) {
   // коли шукають за маркою, а в назві її нема — додаємо
   return make && t && !t.toLowerCase().includes(make.toLowerCase()) ? `${make} ${t}` : t;
 }
+// ієрогліфи, яких немає в словнику, покупцеві нічого не скажуть — прибираємо з готової назви
+const latin = (t) => t.replace(/[\u2e80-\u9fff\uf900-\ufaff]+/g, ' ').replace(/\(\s*\)/g, ' ').replace(/\s+/g, ' ').trim();
 // мініатюра 320×240 замала для картки — беремо 640×480 з того ж сховища
 const bigger = (u) => (u ? u.replace('/320x240_0_q87_c42_', '/640x480_0_q87_c42_') : u);
 
 export function mapCar(c, r, make) {
   return {
     id: String(c.id),
-    title: cleanTitle(c.title, make),
+    title: latin(cleanTitle(c.title, make)),
     year: c.year || null,
     km: Number.isFinite(c.mileage_km) ? c.mileage_km : null,
     city: c.location || null,
@@ -158,7 +160,7 @@ export function mapDetail(c, r) {
   const reg = String(c.registration_date || '').match(/(\d{4})\D+(\d{1,2})/);
   return {
     ...mapCar({ ...c, year: c.model_year }, r, c.manufacturer),
-    ...(/[\u4e00-\u9fff]/.test(cleanTitle(c.title)) && c.model ? { title: cleanTitle(c.model, c.manufacturer) } : {}),
+    ...(/[\u4e00-\u9fff]/.test(cleanTitle(c.title)) && c.model ? { title: latin(cleanTitle(c.model, c.manufacturer)) || latin(cleanTitle(c.title, c.manufacturer)) } : {}),
     make: c.manufacturer || null,
     model: c.model || null,
     made: reg ? `${reg[2].padStart(2, '0')}.${reg[1]}` : null,

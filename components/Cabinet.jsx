@@ -74,7 +74,7 @@ function Auth({ selling, onDone }) {
       </div>
       <form className="cab-form" onSubmit={submit} key={tab}>
         {tab === 'login' ? <input name="phone" className="full" type="tel" placeholder="Телефон +380XXXXXXXXX" aria-label="Телефон" autoComplete="tel" required /> : <ProfileFields />}
-        <span className="full"><Password name="password" placeholder={tab === 'login' ? 'Пароль' : 'Пароль (не менше 8 символів)'} autoComplete={tab === 'login' ? 'current-password' : 'new-password'} /></span>
+        <span className="full"><Password name="password" placeholder={tab === 'login' ? 'Пароль' : 'Пароль, від 8 символів'} autoComplete={tab === 'login' ? 'current-password' : 'new-password'} /></span>
         {tab === 'register' && (
           <>
             <input className="cab-hp" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />

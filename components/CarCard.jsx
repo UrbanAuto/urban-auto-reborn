@@ -3,17 +3,20 @@ import { useState } from 'react';
 import CarSvg from './CarSvg';
 import LotRequestModal from './LotRequest';
 import Icon from './Icon';
+import { cardImg } from '@/lib/img';
 
 const fmt = (n) => n.toLocaleString('uk-UA');
 const FLAG = { usa: '🇺🇸', canada: '🇨🇦', europe: '🇪🇺' };
 const dateUa = (d) => new Date(d).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long' });
 
-export default function CarCard({ c, onOpen }) {
+export default function CarCard({ c, onOpen, eager = false, first = false }) {
   const [ask, setAsk] = useState(false);
+  const photo = c.image ? c.images?.[0] || c.image : '';
   return (
     <article className="car" onClick={() => onOpen(c)} tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && onOpen(c)}>
       <div className="car-visual">
-        {c.image ? <img src={c.images?.[0] || c.image} alt={`${c.make} ${c.model}`} loading="lazy" className="car-photo" /> : <CarSvg id={`k${c.id}`} body={c.body} />}
+        {c.image ? <img src={cardImg(photo)} alt={`${c.make} ${c.model}`} loading={eager ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : undefined} decoding="async" width="640" height="480" className="car-photo"
+          onError={(e) => { if (e.currentTarget.src !== photo) e.currentTarget.src = photo; }} /> : <CarSvg id={`k${c.id}`} body={c.body} />}
         <span className="badge src">{FLAG[c.country]} {c.auction}</span>
         <span className="badge r">{c.year}</span>
         {c.saleDate && <span className="badge b">Торги {dateUa(c.saleDate)}</span>}
@@ -29,7 +32,7 @@ export default function CarCard({ c, onOpen }) {
           </div>
         )}
         <div className="car-foot">
-          <div className="price"><small>поточна ставка</small><b>${fmt(c.bid)}</b></div>
+          <div className="price"><small>поточна ставка</small>{c.bid > 0 ? <b>${fmt(c.bid)}</b> : <b className="nobid">ще немає</b>}</div>
           <div className="car-btns">
             <button className="btn btn-sm" onClick={(e) => { e.stopPropagation(); onOpen(c); }}>Детальніше</button>
             <button className="btn btn-fire btn-sm" onClick={(e) => { e.stopPropagation(); setAsk(true); }}>Менеджер</button>

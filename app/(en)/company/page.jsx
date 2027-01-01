@@ -21,7 +21,7 @@ export default function Page() {
       <main className="page-top">
         <div className="container company">
           <h1 className="h2">Company information</h1>
-          <p>Urban Auto helps private clients buy and import vehicles from the United States and Europe. Our U.S. operations are carried out by URBAN AUTO LLC, a limited liability company registered in the State of Florida, USA.</p>
+          <p>Urban Auto helps private clients buy and import vehicles from the United States, Canada, Europe, South Korea and China. Our U.S. operations are carried out by URBAN AUTO LLC, a limited liability company registered in the State of Florida, USA.</p>
 
           <h2>Legal details</h2>
           <table>

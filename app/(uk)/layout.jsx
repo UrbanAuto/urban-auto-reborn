@@ -13,7 +13,7 @@ export const metadata = {
   keywords: ['пригін авто з США', 'авто з Європи під ключ', 'Copart', 'IAAI', 'розмитнення авто', 'ремонт авто після ДТП', 'Київ'],
   alternates: { canonical: '/' },
   robots: { index: true, follow: true },
-  icons: { icon: `${process.env.NEXT_PUBLIC_BASE_PATH || ''}/img/favicon.png` },
+  icons: { icon: `${process.env.NEXT_PUBLIC_BASE_PATH || ''}/img/favicon.png`, apple: `${process.env.NEXT_PUBLIC_BASE_PATH || ''}/img/apple-touch-icon.png` },
   openGraph: {
     type: 'website', locale: 'uk_UA', siteName: 'Urban Auto', title: TITLE, description: DESCRIPTION, url: '/',
     images: [{ url: '/img/og.png', width: 1200, height: 630, alt: 'Urban Auto — пригін авто під ключ' }],

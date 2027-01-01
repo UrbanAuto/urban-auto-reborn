@@ -69,6 +69,8 @@ function mapCar(r) {
 
 const LIST_PARAMS = ['platform', 'type', 'make', 'model', 'year_from', 'year_to', 'price_min', 'price_max', 'odometer_to', 's', 'sort', 'cursor', 'per_page', 'fuel_type[]', 'damage[]'];
 const SORTS = ['auction_soonest', 'recently_added'];
+// Провінції Канади: сервіс не має фільтра за країною, тому для Канади запитуємо лоти за регіонами
+const CANADA = ['AB', 'BC', 'MB', 'NB', 'NL', 'NS', 'ON', 'PE', 'QC', 'SK'];
 
 async function upstream(env, path, params) {
   const url = new URL(API + path);
@@ -117,6 +119,8 @@ export default {
         }
       }
       if (!params.some(([k]) => k === 'sort')) params.push(['sort', 'auction_soonest']);
+      const canada = u.searchParams.get('country') === 'canada';
+      if (canada) for (const st of CANADA) params.push(['loc_state[]', st]);
       const has = (k) => params.some(([n]) => n === k);
       const headers = (hit, stale) => ({ 'Content-Type': 'application/json; charset=utf-8', 'X-Cache': hit ? 'HIT' : stale ? 'STALE' : 'MISS', ...h });
 

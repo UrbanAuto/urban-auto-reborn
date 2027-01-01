@@ -31,7 +31,7 @@ export default function CatalogBrowser() {
 
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
-    const init = { ...EMPTY, q: p.get('q') || '', make: p.get('make') || '', country: p.get('country') || 'all', year: p.get('year') || '', budget: p.get('budget') || '' };
+    const init = { ...EMPTY, q: p.get('q') || '', make: p.get('make') || '', country: (LIVE && p.get('country') === 'europe' ? '' : p.get('country')) || 'all', year: p.get('year') || '', budget: p.get('budget') || '' };
     setF(init); setQDraft(init.q);
     const lotQ = p.get('lot'); // посилання на конкретний лот
     if (lotQ) searchSold(lotQ).then((d) => setOpen(lotToCar(d))).catch(() => {});
@@ -53,6 +53,7 @@ export default function CatalogBrowser() {
     if (filters.year) p.set('year_from', filters.year);
     if (filters.budget) p.set('price_max', filters.budget);
     if (split.rest) p.set('s', split.rest);
+    if (filters.country === 'canada') p.set('country', 'canada'); // сервер бере лоти з канадських провінцій
     p.set('sort', filters.sort === 'new' ? 'recently_added' : 'auction_soonest');
     if (cursor) p.set('cursor', cursor);
     try {
@@ -66,7 +67,7 @@ export default function CatalogBrowser() {
       if (id === reqId.current) setLive((s) => ({ ...s, loading: false, error: e.message }));
     }
   }, []);
-  useEffect(() => { if (LIVE) fetchLive(f, null); }, [f.q, f.make, f.year, f.budget, f.auction, f.sort, f.type]); // eslint-disable-line
+  useEffect(() => { if (LIVE) fetchLive(f, null); }, [f.q, f.make, f.year, f.budget, f.auction, f.sort, f.type, f.country]); // eslint-disable-line
 
   // ---------- LOCAL: пошук у cars.json ----------
   const all = useMemo(() => {
@@ -128,7 +129,7 @@ export default function CatalogBrowser() {
       {live.error && LIVE && <div className="vin-msg" style={{ marginBottom: 20 }}>{live.error}</div>}
       <div className="cars" key={LIVE ? `${live.items.length ? 'r' : 'e'}${JSON.stringify(f)}` : `${JSON.stringify(f)}${local.cars.length}`} data-stagger>
         {!live.loading && items.length === 0 && !live.error && <div className="empty">За вашим запитом лотів не знайдено. Спробуйте повну назву марки чи моделі (наприклад, «Alfa Romeo Stelvio») або залиште заявку на підбір.</div>}
-        {items.map((c) => <CarCard key={c.id} c={c} onOpen={setOpen} />)}
+        {items.map((c, i) => <CarCard key={c.id} c={c} onOpen={setOpen} eager={i < 3} first={i === 0} />)}
       </div>
       {LIVE && live.loading && <div className="stage-load" style={{ position: 'relative', height: 80 }}><i /></div>}
       {hasMore && !live.loading && (

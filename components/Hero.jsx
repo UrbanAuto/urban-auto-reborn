@@ -9,7 +9,7 @@ export default function Hero() {
       <div className="hero-bg" data-parallax="0.12"><div className="hero-glow g1" /><div className="hero-glow g2" /></div>
       <div className="container hero-in">
         <div className="hero-text">
-          <span className="eyebrow hero-intro">Авто зі США · Канади · Європи</span>
+          <span className="eyebrow hero-intro">Авто зі США · Канади · Європи · Кореї · Китаю</span>
           <h1>
             <span className="line"><span>Приганяємо авто</span></span>{' '}
             <span className="line"><span>з США та Європи</span></span>{' '}
