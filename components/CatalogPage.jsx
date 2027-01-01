@@ -17,7 +17,7 @@ export default function CatalogPage() {
             <p className="lead" data-reveal style={{ marginBottom: 32 }}>Шукайте за маркою, моделлю, роком, VIN чи номером лота. Відкрийте лот, щоб подивитися всі фото.</p>
             <CatalogBrowser />
             <details className="more"><summary>Популярні марки з США</summary><BrandLinks /></details>
-            <a className="tech-banner" href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/tehnika/`}><span>Мотоцикл, човен чи трактор?</span><b>Перейти в техніку →</b></a>
+            <a className="tech-banner" href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/tehnika/`}><span>Мотоцикл, човен чи трактор?</span><b>Перейти в спецтехніку →</b></a>
           </div>
         </section>
       </main>

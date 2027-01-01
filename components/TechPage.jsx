@@ -1,7 +1,7 @@
 'use client';
 import Motion from './Motion';
 import Header from './Header';
-import TechCatalog from './TechCatalog';
+import TechSearch from './TechSearch';
 import TechRequest from './TechRequest';
 import TechCards from './TechCards';
 import { Footer } from './Sections';
@@ -25,12 +25,11 @@ export default function TechPage({ slug }) {
       <Header home={false} />
       <main className="page-top">
         <div className="container seo-page tech-page">
-          <nav className="crumbs" aria-label="Навігація"><a href={`${BASE}/`}>Головна</a> / {p ? <><a href={`${BASE}/tehnika/`}>Техніка</a> / <span>{p.nav}</span></> : <span>Техніка</span>}</nav>
-          <h1 className="h2">{p ? p.h1 : 'Техніка з аукціонів США під замовлення'}</h1>
-          <p className="lead">{p ? p.intro : 'Не лише легкові авто: мотоцикли, човни, сільгосптехніка, вантажівки та інше. Оберіть категорію, щоб побачити актуальні лоти.'}</p>
-          {p ? p.types && <TechCatalog types={p.types} /> : <TechCards />}
-          <TechRequest category={p ? p.nav : 'Техніка'} />
-          {p?.slug === 'kombainy' && <p><a href={`${BASE}/tehnika/silhosptehnika/`}>Подивитися іншу сільгосптехніку на торгах →</a></p>}
+          <nav className="crumbs" aria-label="Навігація"><a href={`${BASE}/`}>Головна</a> / {p ? <><a href={`${BASE}/tehnika/`}>Спецтехніка</a> / <span>{p.nav}</span></> : <span>Спецтехніка</span>}</nav>
+          <h1 className="h2">{p ? p.h1 : 'Спецтехніка з аукціонів США під замовлення'}</h1>
+          <p className="lead">{p ? p.intro : 'Не лише легкові авто: сільгосптехніка, будівельна техніка, вантажівки, а також мотоцикли, човни та автобудинки. Оберіть категорію, щоб побачити актуальні лоти.'}</p>
+          {p ? <TechSearch key={p.slug} page={p} /> : <TechCards />}
+          <TechRequest category={p ? p.nav : 'Спецтехніка'} />
           <details className="more"><summary>Детальніше</summary>
           {p?.blocks?.map((b) => (
             <section key={b.h}>

@@ -660,6 +660,13 @@ a.c-card:hover { border-color: rgba(180,72,72,.5); transform: translateY(-4px); 
 /* Розділ «Техніка» */
 .tech-page { max-width: 1200px; }
 .tech-catalog { margin-top: 30px; }
+.tech-search-block { margin-top: 30px; }
+.tech-search-block .tech-catalog { margin-top: 0; }
+.tech-search { margin-bottom: 0; }
+.tech-search input { max-width: 360px; flex: 1 1 240px; }
+.tech-search .btn { flex: 0 0 auto; }
+.tech-note { margin: 10px 0 22px; }
+@media (max-width: 720px) { .tech-search input { max-width: none; } .tech-search .btn { flex: 1 0 100%; } }
 .tech-links { list-style: none !important; padding: 0 !important; display: flex !important; flex-wrap: wrap; gap: 10px !important; margin-top: 20px; }
 .tech-links a { display: block; padding: 11px 18px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-weight: 700; font-size: 15px; }
 .tech-links a:hover { border-color: rgba(180,72,72,.5); color: var(--red); }

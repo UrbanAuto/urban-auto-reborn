@@ -7,7 +7,7 @@ import { trackLead } from '@/lib/analytics';
 const LEAD_API = (process.env.NEXT_PUBLIC_LEAD_API || '').replace(/\/+$/, '');
 
 /** Коротка заявка на техніку: ім’я, телефон, що шукати → та сама Telegram-група. */
-export default function TechRequest({ category, title = 'Залишити заявку на техніку', placeholder = 'Наприклад: трактор John Deere, бюджет до $20 000' }) {
+export default function TechRequest({ category, title = 'Залишити заявку на спецтехніку', placeholder = 'Наприклад: трактор John Deere, бюджет до $20 000' }) {
   const [state, setState] = useState('idle'); // idle | sending | done | error
   const submit = async (e) => {
     e.preventDefault();

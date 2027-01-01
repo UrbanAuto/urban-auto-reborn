@@ -183,9 +183,9 @@ export function Footer() {
             <a href={`${BASE}/sold/`}>За скільки продано авто</a>
             <a href={`${BASE}/marky/`}>Усі марки авто</a>
           </nav>
-          <nav className="footer-col" aria-label="Техніка">
-            <b>Техніка</b>
-            <a href={`${BASE}/tehnika/`}>Уся техніка</a>
+          <nav className="footer-col" aria-label="Спецтехніка">
+            <b>Спецтехніка</b>
+            <a href={`${BASE}/tehnika/`}>Уся спецтехніка</a>
             <a href={`${BASE}/tehnika/kombainy/`}>Комбайни з США</a>
             <a href={`${BASE}/tehnika/traktory/`}>Трактори з США</a>
           </nav>

@@ -1,7 +1,7 @@
 import TechPage from '@/components/TechPage';
 import { crumbsLd } from '@/lib/seo';
 
-const title = 'Техніка з США під замовлення: мотоцикли, човни, трактори';
+const title = 'Спецтехніка з США під замовлення: трактори, комбайни';
 const description = 'Мотоцикли, човни, гідроцикли, трактори, вантажівки, будівельна техніка та автобудинки з аукціонів США. Актуальні лоти та пригін.';
 
 export const metadata = {
@@ -12,7 +12,7 @@ export const metadata = {
 export default function Page() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbsLd([['Техніка', '/tehnika/']])) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbsLd([['Спецтехніка', '/tehnika/']])) }} />
       <TechPage />
     </>
   );

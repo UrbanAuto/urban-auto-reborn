@@ -18,7 +18,7 @@ export default function GlobalNotFound() {
           <p className="notfound-links">
             <a className="btn btn-fire" href={`${BASE}/`}>На головну</a>
             <a className="btn" href={`${BASE}/catalog/`}>Каталог авто</a>
-            <a className="btn" href={`${BASE}/tehnika/`}>Техніка</a>
+            <a className="btn" href={`${BASE}/tehnika/`}>Спецтехніка</a>
             <a className="btn" href="tel:+380664951570">+380 66 495 15 70</a>
           </p>
         </main>
