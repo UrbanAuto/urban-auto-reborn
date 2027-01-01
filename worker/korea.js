@@ -28,7 +28,7 @@ const FUELS = { gasoline: 'Бензин', diesel: 'Дизель', hybrid: 'Гі�
 const SEATS = ['5', '7', '9', '7,9'];
 const GEARS = { automatic: ['Автомат', 'Варіатор', 'Напівавтомат'], manual: ['Механіка'] };
 
-// Добірка дня: 30 запитів. tag — те, чого немає в рядку (кількість місць), щоб фільтрувати добірку.
+// Добірка дня: 32 запити. tag — те, чого немає в рядку (кількість місць), щоб фільтрувати добірку.
 export const PICKS = [
   ...MAKES.map((m) => ({ q: { manufacturer: m } })),
   ...['Hyundai', 'Kia', 'Genesis'].map((m) => ({ q: { manufacturer: m, page: 1 } })),
