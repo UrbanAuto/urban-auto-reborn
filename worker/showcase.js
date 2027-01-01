@@ -19,6 +19,11 @@ export const TARGETS = [
   ['Porsche', 'Cayenne'], ['Volvo', 'XC60'], ['Audi', 'Q7'], ['Dodge', 'Challenger'], ['Mitsubishi', 'Outlander'],
 ];
 
+// Коли аукціон не вказав кузов — лише для моделей, де він один
+const CROSSOVERS = ['RAV4', 'Highlander', 'CR-V', 'Rogue', 'CX-5', 'Tucson', 'Santa Fe', 'Sportage', 'Sorento', 'Model Y', 'X3', 'X5', 'GLC', 'GLE', 'Q5', 'Q7', 'Tiguan', 'Escape', 'Equinox', 'Compass', 'Grand Cherokee', 'Wrangler', 'Forester', 'Outback', 'RX', 'Cayenne', 'XC60', 'Outlander'];
+const BODY_OF = { Camry: 'Седан', 'Model 3': 'Седан', Jetta: 'Седан', Prius: 'Хетчбек', Leaf: 'Хетчбек', 'F-150': 'Пікап', Challenger: 'Купе' };
+export const withBody = (c) => (c.body && c.body !== '—' ? c : { ...c, body: CROSSOVERS.includes(c.model) ? 'Кросовер' : BODY_OF[c.model] || '—' });
+
 export const period = (d = new Date()) => `${d.toISOString().slice(0, 7)}-${d.getUTCDate() < 15 ? 'A' : 'B'}`;
 
 /** Лише підтверджений продаж («Sold on Approval» ще може не відбутися). */
@@ -84,5 +89,5 @@ export async function showcase(request, env, h, helpers) {
   if (!env.DB) return json({ data: [] });
   await prepare(env);
   const current = await load(env, 'current');
-  return json({ data: current?.data.cars || [], updatedAt: current ? new Date(current.at).toISOString() : null }, 200, { 'Cache-Control': 'public, max-age=900' });
+  return json({ data: (current?.data.cars || []).map(withBody), updatedAt: current ? new Date(current.at).toISOString() : null }, 200, { 'Cache-Control': 'public, max-age=900' });
 }
