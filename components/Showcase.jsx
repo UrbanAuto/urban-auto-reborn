@@ -76,10 +76,10 @@ export default function Showcase() {
     load(new URLSearchParams(Object.entries(f).filter(([, v]) => v.trim())).toString());
   };
 
-  const select = (key, label, options) => (
+  const select = (key, label, options, any = 'Усі') => (
     <label>{label}
       <select value={f[key]} onChange={set(key)}>
-        <option value="">Усі</option>
+        <option value="">{any}</option>
         {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
     </label>
@@ -94,7 +94,7 @@ export default function Showcase() {
           <h2 className="h2">Пошук проданих <span className="grad">за маркою й моделлю</span></h2>
           <p className="lead">За скільки такі авто продали на Copart та IAAI. Це результати торгів, а не наші поставки.</p>
           <form className="sold-filter" onSubmit={submit}>
-            {select('make', 'Марка', same(MAKES))}
+            {select('make', 'Марка', same(MAKES), 'Оберіть марку')}
             <label>Модель
               <input value={f.model} onChange={set('model')} list="sold-models" placeholder="Напр. Camry" maxLength={40} />
               <datalist id="sold-models">{modelsOf(f.make).map((m) => <option key={m} value={m} />)}</datalist>
