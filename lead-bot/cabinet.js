@@ -3,6 +3,7 @@
 //   GET /transit     опубліковані авто (без даних власника)
 //   GET /photo/<id>  фото з KV
 //   /manage          сторінка керування оголошенням за підписаним посиланням із Telegram
+//   /admin           усі авто для власника (посилання на добу видає бот на команду /admin)
 // Пароль у браузері перетворюється на ключ (PBKDF2), сюди приходить лише ключ,
 // а в базі лежить SHA-256 від нього з «сіллю». Самих паролів сервер не бачить і не зберігає.
 import { CAR_TYPES, COUNTRIES, DRIVES, FUELS, GEARS, MAX_PHOTOS, OPTIONS, REGIONS } from '../lib/carForm.js';
@@ -156,8 +157,51 @@ async function manage(req, env, url) {
   return page(`${car.photos[0] ? `<img src="${esc(car.photos[0])}" alt="">` : ''}<h2>${esc(carTitle(car))}</h2><p>$${Number(car.price).toLocaleString('uk-UA')} · зараз: <b>${STATUS[row.status] || esc(row.status)}</b><br>${esc(row.first)} ${esc(row.last)}, ${esc(row.phone)}</p>${button('sold', '✅ Продано')}${button('archived', '🗄 В архів')}${button('removed', '⛔ Зняти з сайту')}${button('active', '↩️ Повернути на сайт')}${button('delete', '🗑 Видалити назавжди')}`);
 }
 
+// ---------- адмін-панель власника (посилання видає бот на команду /admin) ----------
+const ADMIN_TTL = DAY;
+const signAdmin = async (env, exp) => sha(`admin:${exp}:${botToken(env) || (env.DEV ? 'dev' : '')}`);
+export async function adminLink(env, origin) {
+  const exp = Date.now() + ADMIN_TTL;
+  return `${origin}/admin?exp=${exp}&sig=${await signAdmin(env, exp)}`;
+}
+
+const TABS = [['active', 'На сайті'], ['sold', 'Продані'], ['archived', 'Архів'], ['removed', 'Зняті'], ['all', 'Усі']];
+const ADMIN_CSS = 'body{font:15px/1.45 system-ui,sans-serif;background:#f5f5f7;color:#13151b;max-width:760px;margin:0 auto;padding:18px 14px 60px}h1{font-size:22px;margin:0 0 12px}nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}nav a{padding:8px 14px;border-radius:999px;border:1px solid #ccc;background:#fff;color:inherit;text-decoration:none;font-weight:600}nav a.on{background:#1b1f2b;border-color:#1b1f2b;color:#fff}article{display:grid;grid-template-columns:132px minmax(0,1fr);gap:12px;background:#fff;border:1px solid #ddd;border-radius:16px;padding:12px;margin:0 0 12px}article img,article i{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#eceef2}h2{font-size:16px;margin:0}b.price{font-size:20px}small{display:block;color:#626878}.btns{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}form{margin:0}button,.btns a{font:600 14px system-ui;padding:9px 13px;border-radius:10px;border:1px solid #bbb;background:#fff;color:inherit;text-decoration:none;cursor:pointer}summary{list-style:none;font:600 14px system-ui;padding:9px 13px;border-radius:10px;border:1px solid #d9a3a3;color:#a23c3c;cursor:pointer}summary::-webkit-details-marker{display:none}details[open] summary{margin:0 0 8px}button.del{background:#a23c3c;border-color:#a23c3c;color:#fff}p.empty{padding:30px;text-align:center;border:1px dashed #bbb;border-radius:16px;color:#626878}';
+
+async function admin(req, env, url) {
+  const headers = { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'X-Robots-Tag': 'noindex' };
+  const page = (body, status = 200) => new Response(`<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Urban Auto — адмін-панель</title><style>${ADMIN_CSS}</style>${body}`, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', ...headers } });
+  const form = req.method === 'POST' ? await req.formData() : url.searchParams;
+  const exp = Number(form.get('exp'));
+  const sig = String(form.get('sig') || '');
+  if ((!botToken(env) && !env.DEV) || !(exp > Date.now()) || !same(sig, await signAdmin(env, exp))) return page('<h1>Посилання не діє</h1><p>Напишіть боту /admin, і він надішле нове.</p>', 403);
+  const tab = TABS.some(([t]) => t === form.get('tab')) ? form.get('tab') : 'active';
+  const here = (t) => `/admin?exp=${exp}&sig=${sig}&tab=${t}`;
+  if (req.method === 'POST') {
+    const id = Number(form.get('id'));
+    const action = String(form.get('action'));
+    if (action === 'delete') await removeCar(env, id);
+    else if (['active', 'sold', 'archived', 'removed'].includes(action)) await env.DB.prepare("UPDATE cab_cars SET status = ?1 WHERE id = ?2 AND status != 'draft'").bind(action, id).run();
+    return new Response(null, { status: 303, headers: { Location: here(tab), ...headers } });
+  }
+  const { results: counts } = await env.DB.prepare("SELECT status, COUNT(*) AS n FROM cab_cars WHERE status != 'draft' GROUP BY status").all();
+  const count = (t) => counts.filter((c) => t === 'all' || c.status === t).reduce((sum, c) => sum + c.n, 0);
+  const query = "SELECT c.id, c.status, c.data, c.published, u.first, u.last, u.phone, u.city FROM cab_cars c JOIN cab_users u ON u.id = c.user_id WHERE c.status != 'draft'";
+  const { results } = tab === 'all'
+    ? await env.DB.prepare(`${query} ORDER BY c.published DESC LIMIT 300`).all()
+    : await env.DB.prepare(`${query} AND c.status = ?1 ORDER BY c.published DESC LIMIT 300`).bind(tab).all();
+
+  const button = (id, action, label) => `<form method="post" action="/admin"><input type="hidden" name="exp" value="${exp}"><input type="hidden" name="sig" value="${esc(sig)}"><input type="hidden" name="tab" value="${tab}"><input type="hidden" name="id" value="${id}"><input type="hidden" name="action" value="${action}"><button${action === 'delete' ? ' class="del"' : ''}>${label}</button></form>`;
+  const cards = results.map((row) => {
+    const car = view(row, url.origin);
+    return `<article>${car.photos[0] ? `<img src="${esc(car.photos[0])}" alt="" loading="lazy">` : '<i></i>'}<div><h2>${esc(carTitle(car))}</h2><b class="price">$${Number(car.price).toLocaleString('uk-UA')}</b><small>№ ${row.id} · ${new Date(row.published).toLocaleDateString('uk-UA', { timeZone: 'Europe/Kyiv' })} · ${STATUS[row.status] || esc(row.status)} · фото: ${car.photos.length}</small><small>${esc(row.first)} ${esc(row.last)}, <a href="tel:${esc(row.phone)}">${esc(row.phone)}</a>, ${esc(row.city)}</small></div><div class="btns">${row.status === 'active' ? `<a href="${site(env)}/avto-v-dorozi/?id=${row.id}" target="_blank" rel="noreferrer">Відкрити на сайті</a>${button(row.id, 'sold', 'Продано')}${button(row.id, 'removed', 'Зняти з сайту')}` : button(row.id, 'active', 'Повернути на сайт')}<details><summary>Видалити</summary>${button(row.id, 'delete', 'Так, видалити назавжди разом із фото')}</details></div></article>`;
+  }).join('');
+
+  return page(`<h1>Авто в дорозі</h1><nav>${TABS.map(([t, label]) => `<a class="${t === tab ? 'on' : ''}" href="${here(t)}">${label} (${count(t)})</a>`).join('')}<a href="${site(env)}/kabinet/?sell=1" target="_blank" rel="noreferrer">+ Додати авто</a></nav>${cards || '<p class="empty">Тут поки немає авто.</p>'}`);
+}
+
 // ---------- запити ----------
-export const isCabinet = (path) => path === '/transit' || path === '/manage' || path.startsWith('/cabinet/') || path.startsWith('/photo/');
+export const isCabinet = (path) => path === '/transit' || path === '/manage' || path === '/admin' || path.startsWith('/cabinet/') || path.startsWith('/photo/');
 
 export async function cabinet(req, env, ctx) {
   const url = new URL(req.url);
@@ -179,6 +223,7 @@ export async function cabinet(req, env, ctx) {
 
   await prepare(env);
   if (path === '/manage') return manage(req, env, url);
+  if (path === '/admin') return admin(req, env, url);
 
   if (req.method === 'GET' && path === '/transit') {
     const { results } = await env.DB.prepare("SELECT id, status, data, published FROM cab_cars WHERE status = 'active' ORDER BY published DESC LIMIT 300").all();

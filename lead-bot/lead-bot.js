@@ -11,7 +11,7 @@
 //   TELEGRAM_THREAD_ID  (Variable, необов’язково) id теми, якщо в групі ввімкнені Topics
 
 import { saveVisit, report, kyiv, dayBefore } from './stats.js';
-import { cabinet, cabinetCleanup, isCabinet, linkChannel } from './cabinet.js';
+import { adminLink, cabinet, cabinetCleanup, isCabinet, linkChannel } from './cabinet.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
@@ -84,7 +84,7 @@ const setMeta = (env, key, value) => env.DB.prepare('INSERT INTO meta (key, valu
 const reportChat = async (env) => String(env.REPORT_CHAT_ID || (await getMeta(env, 'report_chat')));
 
 /** Особисті команди власника сайту: підключення звітів і /zvit. Чужим звіт не показуємо. */
-async function ownerCommand(env, chat, text) {
+async function ownerCommand(env, chat, text, origin) {
   const pair = /^\/start\s+zvit_([A-Za-z0-9]{8,40})$/.exec(text);
   if (pair) {
     const code = await getMeta(env, 'pair_code');
@@ -96,17 +96,21 @@ async function ownerCommand(env, chat, text) {
     return true;
   }
   if (chat !== (await reportChat(env))) return false;
+  if (/^\/admin(@\w+)?(\s|$)/i.test(text)) {
+    await tg(env, 'sendMessage', { chat_id: chat, text: 'Адмін-панель «Авто в дорозі». Посилання діє добу. Нікому його не пересилайте: там телефони клієнтів.', reply_markup: { inline_keyboard: [[{ text: '🛠 Відкрити адмін-панель', url: await adminLink(env, origin) }]] } });
+    return true;
+  }
   const cmd = /^\/zvit(_vchora)?(@\w+)?(\s|$)/i.exec(text);
   if (cmd) { await toGroup(env, await report(env, cmd[1] ? dayBefore(kyiv().day) : kyiv().day), chat); return true; }
-  if (text === '/start') { await toGroup(env, '/zvit — звіт за сьогодні, /zvit_vchora — за вчора.', chat); return true; }
+  if (text === '/start') { await toGroup(env, '/zvit — звіт за сьогодні, /zvit_vchora — за вчора, /admin — авто в дорозі.', chat); return true; }
   return false;
 }
 
-async function handleUpdate(env, update) {
+async function handleUpdate(env, update, origin) {
   const m = update.message;
   const text = String(m?.text || '').trim();
   if (!m || m.chat?.type !== 'private') return; // у групі та на інші повідомлення бот мовчить
-  if (env.DB && (await ownerCommand(env, String(m.chat.id), text))) return;
+  if (env.DB && (await ownerCommand(env, String(m.chat.id), text, origin))) return;
   if (env.DB && (await linkChannel(env, m, await reportChat(env)))) return; // власник переслав допис зі свого каналу
   if (!text.startsWith('/start')) return;
   const intent = INTENTS[text.split(/\s+/)[1] || ''];
@@ -139,7 +143,7 @@ export default {
     if (req.method === 'GET' && url.pathname === '/') return new Response('ok');
     if (req.method === 'POST' && url.pathname === '/webhook') {
       if (req.headers.get('X-Telegram-Bot-Api-Secret-Token') !== (await hookSecret(env))) return new Response('forbidden', { status: 403 });
-      try { await handleUpdate(env, await req.json()); } catch (e) { console.log('webhook error', e.message); }
+      try { await handleUpdate(env, await req.json(), url.origin); } catch (e) { console.log('webhook error', e.message); }
       return new Response('ok'); // Telegram завжди отримує 200
     }
     if (req.method === 'GET' && url.pathname === '/setup') {
