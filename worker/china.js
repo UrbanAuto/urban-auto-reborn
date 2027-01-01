@@ -111,6 +111,7 @@ const WORDS = [
   ['海豹', 'Seal'], ['海豚', 'Dolphin'], ['海鸥', 'Seagull'], ['朗逸', 'Lavida'], ['速腾', 'Sagitar'], ['迈腾', 'Magotan'], ['宝来', 'Bora'], ['探岳', 'Tayron'], ['途岳', 'Tharu'], ['途观', 'Tiguan'],
   ['雷凌', 'Levin'], ['雅阁', 'Accord'], ['思域', 'Civic'], ['轩逸', 'Sylphy'], ['天籁', 'Teana'], ['奇骏', 'X-Trail'], ['逍客', 'Qashqai'], ['荣放', 'RAV4'], ['皓影', 'Breeze'], ['普拉多', 'Prado'],
   ['瑞虎', 'Tiggo'], ['星越', 'Xingyue'], ['博越', 'Boyue'], ['帝豪', 'Emgrand'], ['缤越', 'Coolray'], ['哈弗', 'Haval'], ['坦克', 'Tank'], ['长安', 'Changan'], ['吉利', 'Geely'], ['奇瑞', 'Chery'],
+  ['比亚迪', 'BYD'], ['特斯拉', 'Tesla'], ['大众', 'Volkswagen'], ['丰田', 'Toyota'], ['本田', 'Honda'], ['日产', 'Nissan'], ['奥迪', 'Audi'], ['宝马', 'BMW'], ['奔驰', 'Mercedes-Benz'], ['别克', 'Buick'], ['保时捷', 'Porsche'], ['雷克萨斯', 'Lexus'], ['路虎', 'Land Rover'], ['沃尔沃', 'Volvo'],
   ['理想', 'Li Auto'], ['蔚来', 'NIO'], ['小鹏', 'XPeng'], ['极氪', 'Zeekr'], ['领克', 'Lynk & Co'], ['问界', 'AITO'], ['小米', 'Xiaomi'], ['红旗', 'Hongqi'], ['荣威', 'Roewe'], ['名爵', 'MG'],
   ['传祺', 'Trumpchi'], ['五菱', 'Wuling'], ['宝骏', 'Baojun'], ['捷途', 'Jetour'], ['星途', 'Exeed'], ['腾势', 'Denza'], ['岚图', 'Voyah'], ['零跑', 'Leapmotor'], ['深蓝', 'Deepal'],
   ['新能源', 'New Energy'], ['后轮驱动版', 'RWD'], ['全轮驱动版', 'AWD'], ['四驱', '4WD'], ['两驱', '2WD'], ['长续航', 'Long Range'], ['高性能版', 'Performance'], ['自动', 'Automatic'], ['手动', 'Manual'],
