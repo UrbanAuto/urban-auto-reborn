@@ -99,17 +99,33 @@ const GEAR_UA = [[/manual|手动/i, 'Механіка'], [/cvt|无级/i, 'Вар
 const DRIVE_UA = [[/4wd|awd|all|four|四驱/i, 'Повний'], [/front|fwd|前驱/i, 'Передній'], [/rear|rwd|后驱/i, 'Задній']];
 const ua = (map, v) => (v ? map.find(([re]) => re.test(String(v)))?.[1] || String(v) : null);
 
+// У назвах трапляються китайські слова: відомі перекладаємо, решту прибираємо
+const WORDS = [['改款', ''], ['后轮驱动版', 'RWD'], ['全轮驱动版', 'AWD'], ['四驱', '4WD'], ['两驱', '2WD'], ['长续航', 'Long Range'], ['高性能版', 'Performance'], ['旗舰', 'Flagship'], ['豪华', 'Luxury'], ['尊贵', 'Premium'], ['舒适', 'Comfort'], ['精英', 'Elite'], ['运动', 'Sport']];
+export function cleanTitle(value) {
+  let t = String(value || '');
+  for (const [zh, en] of WORDS) t = t.split(zh).join(` ${en} `);
+  t = t.replace(/\b(19|20)\d\d model year\b/gi, ' ') // рік і так показаний на картці
+    .replace(/[\u3000-\u303f\u4e00-\u9fff\uff00-\uffef]+/g, ' ')
+    .replace(/\s+\+(?=\s|$)/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/(^| )([\w-]+(?: [\w-]+)?) \2(?= |$)/g, '$1$2') // «AMG AMG», «X6 M X6 M»
+    .trim();
+  return /^Model [3YSX]\b/.test(t) ? `Tesla ${t}` : t;
+}
+// мініатюра 320×240 замала для картки — беремо 640×480 з того ж сховища
+const bigger = (u) => (u ? u.replace('/320x240_0_q87_c42_', '/640x480_0_q87_c42_') : u);
+
 export function mapCar(c, r) {
   return {
     id: String(c.id),
-    title: String(c.title || '').trim(),
+    title: cleanTitle(c.title),
     year: c.year || null,
     km: Number.isFinite(c.mileage_km) ? c.mileage_km : null,
     city: c.location || null,
     url: https(c.source_url),
     priceCny: c.price_cny || null,
     priceUsd: usd(c.price_cny, r),
-    image: https(c.thumbnail),
+    image: bigger(https(c.thumbnail)),
   };
 }
 const mapList = (j, r) => (j.results || []).map((c) => mapCar(c, r)).filter((c) => c.priceUsd && c.image && c.title);
@@ -200,7 +216,7 @@ export async function china(request, env, ctx, headers) {
   if (path === '/china/car') {
     const id = String(url.searchParams.get('id') || '');
     if (!/^\d{5,14}$/.test(id)) return json({ error: 'invalid' }, 400, headers);
-    const out = await cached(env, `car:${id}`, TTL_CAR, `cars/${id}?lang=en`, (c) => ({ car: mapDetail(c, r) }));
+    const out = await cached(env, `car2:${id}`, TTL_CAR, `cars/${id}?lang=en`, (c) => ({ car: mapDetail(c, r) }));
     return out.status === 200 ? json({ data: out.data.car }, 200, headers) : fail(out.status, headers);
   }
   if (path !== '/china') return json({ error: 'not_found' }, 404, headers);
@@ -209,7 +225,7 @@ export async function china(request, env, ctx, headers) {
   const page = num(url.searchParams.get('page'), 0, 200) || 0;
   const q = buildQuery(f, page, r);
   const ttl = Object.keys(f).length || page ? TTL_LIST : TTL_FRONT;
-  const out = await cached(env, `list:${q}`, ttl, `search?${q}`, (j) => ({ data: mapList(j, r), total: j.total_count || 0, page, hasMore: !!j.next_page }));
+  const out = await cached(env, `list2:${q}`, ttl, `search?${q}`, (j) => ({ data: mapList(j, r), total: j.total_count || 0, page, hasMore: !!j.next_page }));
   if (out.status === 200) return json({ ...out.data, fetchedAt: new Date(out.at).toISOString() }, 200, headers);
   // 422 — сервіс не знає такої моделі чи поєднання фільтрів: це «нічого не знайдено», а не поломка
   if (out.status === 422) return json({ data: [], total: 0, page, hasMore: false }, 200, headers);
