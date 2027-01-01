@@ -241,7 +241,7 @@ export function buildQuery(f, page, r) {
 
 /** Те саме на добірці дня — коли запити на сьогодні вичерпані. */
 export function filterPick(cars, f) {
-  const list = cars.filter((c) => (!f.make || c.make === f.make)
+  const list = cars.filter((c) => (!f.make || c.make.toLowerCase() === f.make.toLowerCase())
     && (!f.model || c.model.toLowerCase().includes(f.model.toLowerCase()))
     && (!f.year_from || c.year >= f.year_from)
     && (!f.km_to || c.km <= f.km_to)
