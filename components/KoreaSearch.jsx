@@ -1,11 +1,12 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { K_EMPTY, K_FUELS, K_GEARS, K_KM, K_MAKES, K_PRESETS, K_SEATS, K_SORTS, K_YEARS, koreaCar, koreaModels, money, searchKorea, summary } from '@/lib/korea';
+import { K_EMPTY, K_FUELS, K_GEARS, K_KM, K_MAKES, K_NAMES, K_PRESETS, K_SEATS, K_SORTS, K_YEARS, koreaCar, koreaModels, money, searchKorea, summary } from '@/lib/korea';
 import { SITE } from '@/lib/data';
 import { viberLink, whatsappLink } from '@/lib/contact';
 import { trackLead } from '@/lib/analytics';
 import { goTo } from '@/lib/scroll';
+import ModelNames from './ModelNames';
 
 const LEAD_API = (process.env.NEXT_PUBLIC_LEAD_API || '').replace(/\/+$/, '');
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '';
@@ -161,6 +162,7 @@ export default function KoreaSearch() {
   const preset = (p) => { const next = { ...K_EMPTY, ...p }; setF(next); search(next); };
   const same = (p) => Object.entries({ ...K_EMPTY, ...p }).every(([k, v]) => k === 'sort' || f[k] === v);
   const dirty = !same({});
+  const pickName = (p) => { preset(p); if (res.status !== 'off') goTo('korea-results'); };
 
   const select = (key, label, list) => (
     <select value={f[key]} onChange={(e) => set(key, e.target.value)} aria-label={label}>
@@ -171,6 +173,7 @@ export default function KoreaSearch() {
 
   return (
     <>
+      <ModelNames title="Як називаються знайомі моделі в Кореї" text="Частина марок і моделей у Кореї має інші назви. Натисніть — покажемо такі авто." items={K_NAMES} onPick={pickName} />
       <div className="tabs k-chips">
         {K_PRESETS.map(([l, p]) => <button key={l} type="button" className={`tab ${same(p) ? 'active' : ''}`} onClick={() => preset(p)}>{l}</button>)}
       </div>
@@ -198,6 +201,7 @@ export default function KoreaSearch() {
         {dirty && <button className="btn" type="button" onClick={() => { setF(K_EMPTY); setNote(''); if (live) run(K_EMPTY); }}>Скинути</button>}
       </form>
 
+      <div id="korea-results" />
       {res.status === 'ok' && (
         <div className="live-bar">
           <span className="dot" />{res.source === 'pick' ? 'Добірка дня з Encar, Корея' : 'Пошук по всіх оголошеннях Encar'}

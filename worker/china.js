@@ -99,6 +99,11 @@ const GEAR_UA = [[/manual|手动/i, 'Механіка'], [/cvt|无级/i, 'Вар
 const DRIVE_UA = [[/4wd|awd|all|four|四驱/i, 'Повний'], [/front|fwd|前驱/i, 'Передній'], [/rear|rwd|后驱/i, 'Задній']];
 const ua = (map, v) => (v ? map.find(([re]) => re.test(String(v)))?.[1] || String(v) : null);
 
+// Моделі, які сервіс знаходить лише за китайською назвою (перевірено пошуком 2027-01-01)
+const ALIASES = {
+  BYD: { 'yuan plus': '元PLUS', 'atto 3': '元PLUS', 'song plus': '宋PLUS新能源', 'seal u': '宋PLUS新能源', seagull: '海鸥', 'dolphin surf': '海鸥', 'dolphin mini': '海鸥' },
+};
+
 // У назвах трапляються китайські слова. Відомі перекладаємо, а невідомі лишаємо: там часто назва моделі.
 // Довші слова стоять перед коротшими.
 const WORDS = [
@@ -192,7 +197,7 @@ export function buildQuery(f, page, r, year = new Date().getFullYear()) {
   const p = new URLSearchParams();
   const put = (k, v) => { if (v !== undefined && v !== null && v !== '') p.set(k, String(v)); };
   put('brand', f.make);
-  put('model', f.model);
+  put('model', ALIASES[f.make]?.[String(f.model || '').toLowerCase().trim()] || f.model);
   if (f.year_from) put('age_max', Math.max(1, year - f.year_from));
   if (f.km_to) put('mileage_max', Math.max(10000, Math.floor(f.km_to / 10000) * 10000));
   put('fuel_type', f.fuel);

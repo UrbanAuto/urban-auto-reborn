@@ -1,11 +1,12 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { C_BODIES, C_EMPTY, C_FUELS, C_GEARS, C_KM, C_MAKES, C_PRESETS, C_SORTS, C_YEARS, chinaCar, money, searchChina, summary } from '@/lib/china';
+import { C_BODIES, C_EMPTY, C_FUELS, C_GEARS, C_KM, C_MAKES, C_NAMES, C_PRESETS, C_SORTS, C_YEARS, chinaCar, money, searchChina, summary } from '@/lib/china';
 import { SITE } from '@/lib/data';
 import { viberLink, whatsappLink } from '@/lib/contact';
 import { trackLead } from '@/lib/analytics';
 import { goTo } from '@/lib/scroll';
+import ModelNames from './ModelNames';
 
 const LEAD_API = (process.env.NEXT_PUBLIC_LEAD_API || '').replace(/\/+$/, '');
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '';
@@ -146,6 +147,7 @@ export default function ChinaSearch() {
   const preset = (p) => { const next = { ...C_EMPTY, ...p }; setF(next); search(next); };
   const same = (p) => Object.entries({ ...C_EMPTY, ...p }).every(([k, v]) => k === 'sort' || f[k] === v);
   const dirty = !same({});
+  const pickName = (p) => { preset(p); if (res.status !== 'off') goTo('china-results'); };
 
   const select = (key, label, list) => (
     <select value={f[key]} onChange={(e) => set(key, e.target.value)} aria-label={label}>
@@ -156,6 +158,7 @@ export default function ChinaSearch() {
 
   return (
     <>
+      <ModelNames title="Як називаються знайомі моделі в Китаї" text="Деякі моделі (або їхні «близнюки») в Китаї називаються інакше й можуть трохи відрізнятися. Натисніть — покажемо такі авто." items={C_NAMES} onPick={pickName} />
       <div className="tabs k-chips">
         {C_PRESETS.map(([l, p]) => <button key={l} type="button" className={`tab ${same(p) ? 'active' : ''}`} onClick={() => preset(p)}>{l}</button>)}
       </div>
@@ -181,6 +184,7 @@ export default function ChinaSearch() {
         {dirty && <button className="btn" type="button" onClick={() => { setF(C_EMPTY); setNote(''); if (live) run(C_EMPTY); }}>Скинути</button>}
       </form>
 
+      <div id="china-results" />
       {res.status === 'ok' && (
         <div className="live-bar">
           <span className="dot" />Пошук по оголошеннях Che168, Китай

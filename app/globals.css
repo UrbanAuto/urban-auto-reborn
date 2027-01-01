@@ -704,6 +704,14 @@ details.more > .faq { display: grid; grid-template-columns: 1fr; gap: 10px; marg
 .notfound-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
 
 /* Авто з Кореї */
+.names { border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); padding: 16px; margin: 0 0 18px; }
+.names-h { display: block; font-size: 16px; }
+.names-text { margin: 4px 0 12px; font-size: 13.5px; color: var(--muted); }
+.names-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.names-item { display: block; text-align: left; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; transition: border-color .2s; }
+.names-item:hover { border-color: var(--red); }
+.names-item small { display: block; font-size: 12px; color: var(--soft); }
+.names-item span { display: block; font-size: 14px; font-weight: 700; color: var(--text); }
 .k-chips { margin: 0 0 16px; }
 .k-chips .tab { padding: 9px 16px; }
 .k-filters input, .k-filters select { flex-basis: 170px; }

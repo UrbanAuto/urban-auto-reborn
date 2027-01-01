@@ -23,7 +23,7 @@ const STEP = 5;          // скільки запитів добірки за о
 const MIN_PICK = 200;    // менша добірка вважається невдалою — лишається вчорашня
 const EUR_PER_MAN = 6.7; // 10 000 вон ≈ 6,7 € — за цим курсом сервіс фільтрує ціну
 
-const MAKES = ['Hyundai', 'Kia', 'Genesis', 'BMW', 'Mercedes-Benz', 'Audi', 'Volkswagen', 'Porsche', 'Land Rover', 'MINI', 'Tesla', 'Chevrolet', 'Toyota', 'Lexus', 'Volvo'];
+const MAKES = ['Hyundai', 'Kia', 'Genesis', 'BMW', 'Mercedes-Benz', 'Audi', 'Volkswagen', 'Porsche', 'Land Rover', 'MINI', 'Tesla', 'Chevrolet', 'Toyota', 'Lexus', 'Volvo', 'Renault Korea', 'KG Mobility (SsangYong)'];
 const FUELS = { gasoline: 'Бензин', diesel: 'Дизель', hybrid: 'Гібрид', electric: 'Електро', lpg: 'Газ' };
 const SEATS = ['5', '7', '9', '7,9'];
 const GEARS = { automatic: ['Автомат', 'Варіатор', 'Напівавтомат'], manual: ['Механіка'] };
