@@ -89,7 +89,7 @@ export default function Showcase() {
 
   return (
     <>
-      <section className="section tight" id="sold-filter">
+      <section className="section tight" id="sold-filter" style={{ paddingTop: 40 }}>
         <div className="container" style={{ maxWidth: 900 }}>
           <h2 className="h2">Пошук проданих <span className="grad">за маркою й моделлю</span></h2>
           <p className="lead">За скільки такі авто продали на Copart та IAAI. Це результати торгів, а не наші поставки.</p>

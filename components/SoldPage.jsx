@@ -12,7 +12,7 @@ export default function SoldPage() {
       <Motion />
       <Header home={false} />
       <main className="page-top">
-        <section className="section" style={{ paddingTop: 0 }}>
+        <section className="section" style={{ paddingTop: 0, paddingBottom: 20 }}>
           <div className="container" style={{ maxWidth: 900 }}>
             <h1 className="h2" data-reveal>За скільки продано <span className="grad">авто на аукціоні</span></h1>
             <p className="lead" data-reveal style={{ marginBottom: 30 }}>Введіть VIN або номер лота Copart чи IAAI — покажемо, за скільки продали авто, де був лот і в якому стані.</p>
