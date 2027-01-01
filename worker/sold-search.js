@@ -167,7 +167,7 @@ export default {
       // для Канади лише чотири легкові джерела: менше запитів — рідше впираємося в ліміт сервісу
       const active = SOURCES.filter(([id]) => (!cur || state[id] !== null) && (!canada || ['ca', 'ia', 'cs', 'is'].includes(id)));
       const results = await Promise.all(active.map(async ([id, extra, n]) => {
-        const ps = [...base, ...extra, ['per_page', String(n)]];
+        const ps = [...base, ...extra, ['per_page', String(canada ? 10 : n)]];
         if (state[id]) ps.push(['cursor', state[id]]);
         const r = await fetchOne(ps);
         if (r.status !== 200) return { id, err: r };
