@@ -173,7 +173,7 @@ export default function KoreaSearch() {
 
   return (
     <>
-      <ModelNames title="Як називаються знайомі моделі в Кореї" text="Частина марок і моделей у Кореї має інші назви. Натисніть — покажемо такі авто." items={K_NAMES} onPick={pickName} />
+      <ModelNames title="Дізнатися, як називаються авто в Кореї" text="Частина марок і моделей у Кореї має інші назви. Натисніть — покажемо такі авто." items={K_NAMES} onPick={pickName} />
       <div className="tabs k-chips">
         {K_PRESETS.map(([l, p]) => <button key={l} type="button" className={`tab ${same(p) ? 'active' : ''}`} onClick={() => preset(p)}>{l}</button>)}
       </div>

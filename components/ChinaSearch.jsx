@@ -158,7 +158,7 @@ export default function ChinaSearch() {
 
   return (
     <>
-      <ModelNames title="Як називаються знайомі моделі в Китаї" text="Деякі моделі (або їхні «близнюки») в Китаї називаються інакше й можуть трохи відрізнятися. Натисніть — покажемо такі авто." items={C_NAMES} onPick={pickName} />
+      <ModelNames title="Дізнатися, як називаються авто в Китаї" text="Деякі моделі (або їхні «близнюки») в Китаї називаються інакше й можуть трохи відрізнятися. Натисніть — покажемо такі авто." items={C_NAMES} onPick={pickName} />
       <div className="tabs k-chips">
         {C_PRESETS.map(([l, p]) => <button key={l} type="button" className={`tab ${same(p) ? 'active' : ''}`} onClick={() => preset(p)}>{l}</button>)}
       </div>
