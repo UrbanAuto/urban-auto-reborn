@@ -548,7 +548,8 @@ a.c-card:hover { border-color: rgba(180,72,72,.5); transform: translateY(-4px); 
 /* Авто в дорозі / по місцю */
 .live-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 18px; }
 .live-card { padding: 20px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-sm); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; align-content: start; align-items: center; }
-.live-card > p, .live-card > .btn, .live-card > .intent-form, .live-card > .intent-done { grid-column: 1 / -1; }
+.live-card > p, .live-card > .btn, .live-card > .intent-form, .live-card > .intent-done, .live-card > .live-more { grid-column: 1 / -1; }
+.live-card > .live-more { justify-self: start; }
 .live-card h3 { font-family: var(--font-display); font-weight: 700; font-size: 20px; }
 .live-card p { color: var(--muted); font-size: 14.5px; margin-bottom: 4px; }
 .live-card .btn { justify-self: start; }
