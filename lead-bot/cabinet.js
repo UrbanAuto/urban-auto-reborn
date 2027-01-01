@@ -105,11 +105,12 @@ export function listingMessage(env, car, user) {
 
 async function notify(env, origin, car, user) {
   if (!botToken(env)) return;
-  const linked = await getMeta(env, 'cabinet_chat');
-  const chat = linked || env.TELEGRAM_CHAT_ID;
+  // Повідомлення з посиланням іде власнику сайту в особисті (чи в прив’язаний ним канал); у групу — лише якщо власника ще не підключено
+  const own = (await getMeta(env, 'cabinet_chat')) || env.REPORT_CHAT_ID || (await getMeta(env, 'report_chat'));
+  const chat = own || env.TELEGRAM_CHAT_ID;
   if (!chat) return;
   const extra = { parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: '⚙️ Продано / зняти з сайту', url: `${origin}/manage?id=${car.id}&sig=${await sign(env, car.id)}` }]] } };
-  if (!linked && env.TELEGRAM_THREAD_ID) extra.message_thread_id = Number(env.TELEGRAM_THREAD_ID);
+  if (!own && env.TELEGRAM_THREAD_ID) extra.message_thread_id = Number(env.TELEGRAM_THREAD_ID);
   const text = listingMessage(env, car, user);
   const res = await tg(env, 'sendPhoto', { chat_id: chat, photo: car.photos[0], caption: text, ...extra });
   if (!res.ok) {
