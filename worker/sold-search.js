@@ -3,9 +3,11 @@
 //   GET /lot?q=VIN_або_лот          → один лот (у т.ч. проданий)
 //   GET /vehicles?make=&year_from=… → каталог (Copart + IAAI) з пагінацією через cursor
 //   GET /korea…             → авто з Кореї (Encar), див. korea.js
+//   GET /china…             → авто з Китаю (Che168), див. china.js
 // Розгортання: див. worker/README.md
 
 import { korea } from './korea.js';
+import { china } from './china.js';
 
 const API = 'https://apibara.tech/api/v1/vehicle-auction';
 const MI = 1.609344;
@@ -90,6 +92,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
     if (request.method !== 'GET') return json({ error: 'method_not_allowed' }, 405, h);
     if (new URL(request.url).pathname.startsWith('/korea')) return korea(request, env, ctx, h); // авто з Кореї, свій ключ
+    if (new URL(request.url).pathname.startsWith('/china')) return china(request, env, ctx, h); // авто з Китаю, свій ключ
     if (!env.APIBARA_KEY) return json({ error: 'not_configured', message: 'Сервер пошуку ще не налаштовано.' }, 503, h);
 
     const u = new URL(request.url);

@@ -7,7 +7,7 @@ compatibility_date = "2024-11-01"
 ALLOWED_ORIGINS = "https://urbanauto.github.io,https://urban-auto.com.ua,https://www.urban-auto.com.ua"
 
 # Авто з Кореї: лічильник запитів, кеш і добірка дня (таблиці korea_* у базі статистики сайту)
-# Ключ сервісу: npx wrangler secret put ENCAR_API_KEY
+# Ключі сервісів: npx wrangler secret put ENCAR_API_KEY (Корея) і XAPI_CHINA_KEY (Китай)
 [[d1_databases]]
 binding = "DB"
 database_name = "urban-auto-stats"
