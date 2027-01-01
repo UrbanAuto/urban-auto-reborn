@@ -164,7 +164,8 @@ export default {
         ['at', [['type', 'ATV']], 1],
         ['tr', [['type', 'HEAVY DUTY TRUCKS']], 1],
       ];
-      const active = SOURCES.filter(([id]) => !cur || state[id] !== null);
+      // для Канади лише чотири легкові джерела: менше запитів — рідше впираємося в ліміт сервісу
+      const active = SOURCES.filter(([id]) => (!cur || state[id] !== null) && (!canada || ['ca', 'ia', 'cs', 'is'].includes(id)));
       const results = await Promise.all(active.map(async ([id, extra, n]) => {
         const ps = [...base, ...extra, ['per_page', String(n)]];
         if (state[id]) ps.push(['cursor', state[id]]);
