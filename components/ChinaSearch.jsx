@@ -95,11 +95,11 @@ function CarModal({ car, onClose, onAsk }) {
               <button className="g-nav next" onClick={() => go(1)} aria-label="Наступне фото">›</button>
               <span className="counter">{i + 1} / {imgs.length}</span>
             </>}
-            <span className="src-tag">🇨🇳 Che168</span>
+            <span className="src-tag">🇨🇳 Китай</span>
           </div>
         </div>
         <div className="modal-info">
-          <span className="src-line">🇨🇳 Китай · оголошення Che168</span>
+          <span className="src-line">🇨🇳 Авто з Китаю</span>
           <h3>{car.title}</h3>
           <div className="m-price"><small>Ціна в Китаї</small><b>{money(car.priceUsd)}</b></div>
           {!full && <div className="stage-load" style={{ position: 'relative', height: 40 }}><i /></div>}
