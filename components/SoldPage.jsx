@@ -2,6 +2,7 @@
 import Motion from './Motion';
 import Header from './Header';
 import SoldSearch from './SoldSearch';
+import Showcase from './Showcase';
 import { Footer } from './Sections';
 import { SOLD_FAQ } from '@/lib/soldFaq';
 
@@ -23,6 +24,7 @@ export default function SoldPage() {
             </details>
           </div>
         </section>
+        <Showcase />
       </main>
       <Footer />
     </>

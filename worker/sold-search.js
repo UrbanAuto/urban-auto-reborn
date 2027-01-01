@@ -8,6 +8,7 @@
 
 import { korea } from './korea.js';
 import { china } from './china.js';
+import { showcase } from './showcase.js';
 
 const API = 'https://apibara.tech/api/v1/vehicle-auction';
 const MI = 1.609344;
@@ -97,6 +98,9 @@ export default {
 
     const u = new URL(request.url);
     const path = u.pathname.replace(/\/+$/, '') || '/';
+
+    // ---- Вітрина проданих авто (оновлюється двічі на місяць) ----
+    if (path === '/showcase' || path === '/showcase/tick') return showcase(request, env, h, { upstream, mapCar });
 
     // ---- Каталог ----
     if (path === '/vehicles') {
