@@ -166,6 +166,7 @@ export function LiveCars() {
               <h3>{title}</h3>
               <p>{text}</p>
               <IntentButton kind={kind} st={st} open={open} submit={submit} />
+              {kind === 'transit' && <a className="live-more" href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/avto-v-dorozi/`}>Дивитися авто в дорозі →</a>}
             </div>
           ))}
         </div>

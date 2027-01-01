@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { sendLot } from '@/lib/lead';
 import Icon from './Icon';
-import { managerLink } from '@/lib/contact';
+import { contactLink, managerLink } from '@/lib/contact';
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
@@ -18,6 +18,11 @@ const KINDS = {
     icon: 'calc', title: 'Розрахунок «під ключ»', hint: '', plain: true,
     submit: 'Отримати розрахунок', note: false,
     done: 'Заявку на розрахунок передано. Менеджер надішле вам повну вартість «під ключ».',
+  },
+  road: {
+    icon: 'ship', title: 'Авто в дорозі', hint: 'Залиште контакти — менеджер зателефонує й відповість по цьому авто.',
+    submit: 'Передати менеджеру', note: true, noteLabel: 'Ваше питання (необов’язково)', notePh: 'Наприклад: коли авто буде в Україні?',
+    done: 'Запит передано менеджеру — він зателефонує вам найближчим часом.',
   },
   order: {
     icon: 'cart', title: 'Замовити цей лот', hint: 'Менеджер перевірить лот, узгодить умови й допоможе зробити ставку на аукціоні.',
@@ -46,7 +51,7 @@ export default function LotRequestModal({ car, source, kind = 'manager', onClose
     setState('sending');
     const ok = await sendLot(car, source, name, phone, kind, extra);
     if (!ok) { // запасний варіант: Telegram менеджера
-      const l = managerLink(car);
+      const l = kind === 'road' ? contactLink(`Доброго дня! Цікавить авто в дорозі № ${car.lot}: ${car.make} ${car.model} ${car.year}.`) : managerLink(car);
       window.open(l.href, '_blank', 'noopener');
     }
     setState(ok ? 'done' : 'form');
@@ -59,7 +64,7 @@ export default function LotRequestModal({ car, source, kind = 'manager', onClose
           <img className="ask-logo" src={`${BASE}/img/logo.png`} alt="" width="44" height="44" />
           <div>
             <span className="ask-kind"><Icon name={cfg.icon} size={15} />{cfg.title}</span>
-            <b className="ask-car">{car.year} {car.make} {car.model}{car.lot ? ` · лот № ${car.lot}` : ''}</b>
+            <b className="ask-car">{car.year} {car.make} {car.model}{car.lot ? ` · ${kind === 'road' ? '' : 'лот '}№ ${car.lot}` : ''}</b>
           </div>
           <button className="ask-x" onClick={onClose} aria-label="Закрити" type="button">✕</button>
         </div>
@@ -78,7 +83,7 @@ export default function LotRequestModal({ car, source, kind = 'manager', onClose
               {cfg.repair && <label className="check"><input type="checkbox" name="repair" /> Потрібен ремонт під ключ</label>}
               {cfg.note && <label>{cfg.noteLabel}<textarea name="note" rows="3" placeholder={cfg.notePh} /></label>}
               <button className="btn btn-fire" type="submit" disabled={state === 'sending'}>{state === 'sending' ? 'Надсилаємо…' : cfg.submit}</button>
-              {!cfg.plain && <small className="ask-fine">Натискаючи кнопку, ви погоджуєтесь, що менеджер зателефонує вам щодо цього лота.</small>}
+              {!cfg.plain && <small className="ask-fine">Натискаючи кнопку, ви погоджуєтесь, що менеджер зателефонує вам щодо цього {kind === 'road' ? 'авто' : 'лота'}.</small>}
             </form>
           )}
         </div>

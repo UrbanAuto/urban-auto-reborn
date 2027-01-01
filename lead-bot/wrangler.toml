@@ -15,6 +15,11 @@ binding = "DB"
 database_name = "urban-auto-stats"
 database_id = "49eed876-a53e-490e-9bdc-6a172098914d"
 
+# Фото авто з кабінету клієнта («Авто в дорозі»)
+[[kv_namespaces]]
+binding = "PHOTOS"
+id = "5d10b68ece604ce081f765d99657a383"
+
 [triggers]
 crons = ["0 * * * *"]
 

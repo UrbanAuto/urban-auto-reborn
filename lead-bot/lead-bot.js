@@ -11,6 +11,7 @@
 //   TELEGRAM_THREAD_ID  (Variable, необов’язково) id теми, якщо в групі ввімкнені Topics
 
 import { saveVisit, report, kyiv, dayBefore } from './stats.js';
+import { cabinet, cabinetCleanup, isCabinet, linkChannel } from './cabinet.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
@@ -66,6 +67,7 @@ const INTENTS = {
   lot: '💬 Запит менеджеру по лоту',
   lot_calc: '🧮 Просить розрахунок «під ключ» по лоту',
   lot_order: '🛒 Хоче замовити лот',
+  road: '🚢 Цікавить авто з розділу «Авто в дорозі»',
 };
 
 const who = (u) => `<a href="tg://user?id=${u.id}">${esc([u.first_name, u.last_name].filter(Boolean).join(' ') || 'Клієнт')}</a>${u.username ? ` (@${esc(u.username)})` : ''}`;
@@ -105,6 +107,7 @@ async function handleUpdate(env, update) {
   const text = String(m?.text || '').trim();
   if (!m || m.chat?.type !== 'private') return; // у групі та на інші повідомлення бот мовчить
   if (env.DB && (await ownerCommand(env, String(m.chat.id), text))) return;
+  if (env.DB && (await linkChannel(env, m, await reportChat(env)))) return; // власник переслав допис зі свого каналу
   if (!text.startsWith('/start')) return;
   const intent = INTENTS[text.split(/\s+/)[1] || ''];
   await toGroup(env, `🔔 <b>Клієнт натиснув на сайті:</b> ${intent || 'відкрив бота'}\n👤 ${who(m.from)}\n<i>Сайт Urban Auto</i>`);
@@ -114,6 +117,7 @@ async function handleUpdate(env, update) {
 export default {
   // Щогодини: о REPORT_HOUR за Києвом один раз надсилаємо власнику звіт за вчора й прибираємо дані, старші 90 днів
   async scheduled(event, env) {
+    await cabinetCleanup(env).catch((e) => console.log('cabinet cleanup', e.message));
     // щогодини: крок «добірки дня» з Кореї на сервері пошуку (без ключа там нічого не відбувається)
     await env.SEARCH?.fetch('https://search/korea/tick').catch((e) => console.log('korea tick', e.message));
     // і крок вітрини проданих авто (нові запити лише після 1-го та 15-го числа)
@@ -127,9 +131,10 @@ export default {
     if (!r.ok) { console.log('report send failed', r.status); return; }
     await setMeta(env, 'last_report', now.day);
   },
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const c = cors(req, env);
     const url = new URL(req.url);
+    if (isCabinet(url.pathname.replace(/\/+$/, ''))) return cabinet(req, env, ctx); // кабінет клієнта й «Авто в дорозі»
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: c.headers });
     if (req.method === 'GET' && url.pathname === '/') return new Response('ok');
     if (req.method === 'POST' && url.pathname === '/webhook') {
@@ -159,8 +164,9 @@ export default {
       if (!intent) return json({ error: 'invalid' }, 422, c.headers);
       if (!name || !/^\+?[0-9\s\-()]{10,18}$/.test(phone)) return json({ error: 'invalid', message: 'Вкажіть ім’я та коректний телефон.' }, 422, c.headers);
       const time = new Date().toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-      const L = String(b.intent).startsWith('lot') && b.lot && typeof b.lot === 'object' ? b.lot : null;
-      const lotLines = L ? `\n\n🚘 <b>${esc(clip(L.title, 90))}</b>\n🏷 ${esc(clip(L.auction, 20))} · лот № ${esc(clip(L.lot, 20))}\n🔑 VIN/ID: ${esc(clip(L.vin, 30))}\n💵 Ставка: $${esc(clip(L.bid, 10))}${L.location ? `\n📍 ${esc(clip(L.location, 60))}` : ''}` : '';
+      const L = (String(b.intent).startsWith('lot') || b.intent === 'road') && b.lot && typeof b.lot === 'object' ? b.lot : null;
+      const roadLines = L && b.intent === 'road' ? `\n\n🚘 <b>${esc(clip(L.title, 90))}</b>\n№ оголошення: ${esc(clip(L.lot, 20))}${L.vin ? `\n🔑 VIN: ${esc(clip(L.vin, 30))}` : ''}\n💵 Ціна: $${esc(clip(L.bid, 10))}\n🔗 ${env.SITE_URL || 'https://urban-auto.com.ua'}/avto-v-dorozi/?id=${Number(L.lot) || ''}` : '';
+      const lotLines = roadLines || (L ? `\n\n🚘 <b>${esc(clip(L.title, 90))}</b>\n🏷 ${esc(clip(L.auction, 20))} · лот № ${esc(clip(L.lot, 20))}\n🔑 VIN/ID: ${esc(clip(L.vin, 30))}\n💵 Ставка: $${esc(clip(L.bid, 10))}${L.location ? `\n📍 ${esc(clip(L.location, 60))}` : ''}` : '');
       const X = b.extra && typeof b.extra === 'object' ? b.extra : {};
       const extraLines = [
         X.maxBid ? `💰 Макс. бюджет/ставка клієнта: <b>$${esc(clip(X.maxBid, 9))}</b>` : '',
