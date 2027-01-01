@@ -852,3 +852,9 @@ details.more > .faq { display: grid; grid-template-columns: 1fr; gap: 10px; marg
   .cab-car { grid-template-columns: 110px minmax(0, 1fr); }
   .thumbs { grid-template-columns: repeat(3, 1fr); }
 }
+
+.sold-filter { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 22px 0; padding: 18px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.sold-filter label { display: grid; gap: 5px; font-size: 13px; font-weight: 700; }
+.sold-filter select, .sold-filter input { width: 100%; min-width: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; font: inherit; font-size: 16px; font-weight: 500; outline: 0; }
+.sold-filter .btn { align-self: end; justify-content: center; padding-block: 13px; }
+@media (max-width: 700px) { .sold-filter { grid-template-columns: 1fr 1fr; } .sold-filter .btn { grid-column: 1 / -1; } }

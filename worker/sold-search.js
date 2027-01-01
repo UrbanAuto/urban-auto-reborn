@@ -99,8 +99,8 @@ export default {
     const u = new URL(request.url);
     const path = u.pathname.replace(/\/+$/, '') || '/';
 
-    // ---- Вітрина проданих авто (оновлюється двічі на місяць) ----
-    if (path === '/showcase' || path === '/showcase/tick') return showcase(request, env, h, { upstream, mapCar });
+    // ---- Продані авто: пошук за маркою/моделлю та 5 останніх (оновлюються раз на тиждень) ----
+    if (path === '/sold-list' || path === '/showcase' || path === '/showcase/tick') return showcase(request, env, ctx, h, { upstream, mapCar, cached });
 
     // ---- Каталог ----
     if (path === '/vehicles') {

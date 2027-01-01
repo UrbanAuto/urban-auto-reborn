@@ -1,44 +1,33 @@
-// Вітрина проданих авто: близько 100 ПІДТВЕРДЖЕНИХ продажів з аукціонів США (Copart, IAAI).
-//   GET /showcase       → готовий список
-//   GET /showcase/tick  → крок оновлення (бот викликає щогодини)
-// Список збирається двічі на місяць: 1-го та 15-го числа, по кілька запитів за один крок.
+// Продані авто на аукціонах США (Copart, IAAI) — лише ПІДТВЕРДЖЕНІ продажі.
+//   GET /sold-list?make=&model=&year_from=&year_to=&platform=&cursor=  → пошук проданих за маркою й моделлю
+//   GET /showcase       → 5 останніх проданих
+//   GET /showcase/tick  → крок тижневого оновлення (бот викликає щогодини)
 // Це результати торгів, а не поставки Urban Auto, тому на сайті вони так і підписані.
 
-const STEP = 6;       // запитів за один крок
-const PER_MODEL = 3;  // авто однієї моделі
-const MIN_LIST = 40;  // менше — лишаємо попередній список
-// [марка, модель на сайті] — у запиті сервісу великими літерами
+const STEP = 5;        // запитів за один крок
+const LATEST = 5;      // авто в блоці «Останні продані»
+const TTL_SOLD = 60 * 60 * 6; // результати пошуку кешуються, щоб берегти ліміт запитів
+// [марка, модель] — з цих моделей беремо останні продажі
 export const TARGETS = [
-  ['Toyota', 'RAV4'], ['Toyota', 'Camry'], ['Toyota', 'Corolla'], ['Toyota', 'Highlander'], ['Toyota', 'Prius'],
-  ['Honda', 'CR-V'], ['Honda', 'Accord'], ['Honda', 'Civic'], ['Nissan', 'Rogue'], ['Nissan', 'Leaf'],
-  ['Mazda', 'CX-5'], ['Hyundai', 'Tucson'], ['Hyundai', 'Santa Fe'], ['Hyundai', 'Elantra'], ['Kia', 'Sportage'],
-  ['Kia', 'Sorento'], ['Tesla', 'Model 3'], ['Tesla', 'Model Y'], ['BMW', 'X3'], ['BMW', 'X5'],
-  ['Mercedes-Benz', 'GLC'], ['Mercedes-Benz', 'GLE'], ['Audi', 'Q5'], ['Volkswagen', 'Tiguan'], ['Volkswagen', 'Jetta'],
-  ['Ford', 'Escape'], ['Ford', 'Mustang'], ['Ford', 'F-150'], ['Chevrolet', 'Equinox'], ['Jeep', 'Compass'],
-  ['Jeep', 'Grand Cherokee'], ['Jeep', 'Wrangler'], ['Subaru', 'Forester'], ['Subaru', 'Outback'], ['Lexus', 'RX'],
-  ['Porsche', 'Cayenne'], ['Volvo', 'XC60'], ['Audi', 'Q7'], ['Dodge', 'Challenger'], ['Mitsubishi', 'Outlander'],
+  ['Toyota', 'RAV4'], ['Toyota', 'Camry'], ['Honda', 'CR-V'], ['BMW', 'X5'], ['Tesla', 'Model 3'],
+  ['Mazda', 'CX-5'], ['Hyundai', 'Tucson'], ['Audi', 'Q5'], ['Volkswagen', 'Tiguan'], ['Nissan', 'Rogue'],
 ];
 
-// Коли аукціон не вказав кузов — лише для моделей, де він один
-const CROSSOVERS = ['RAV4', 'Highlander', 'CR-V', 'Rogue', 'CX-5', 'Tucson', 'Santa Fe', 'Sportage', 'Sorento', 'Model Y', 'X3', 'X5', 'GLC', 'GLE', 'Q5', 'Q7', 'Tiguan', 'Escape', 'Equinox', 'Compass', 'Grand Cherokee', 'Wrangler', 'Forester', 'Outback', 'RX', 'Cayenne', 'XC60', 'Outlander'];
-const BODY_OF = { Camry: 'Седан', 'Model 3': 'Седан', Jetta: 'Седан', Prius: 'Хетчбек', Leaf: 'Хетчбек', 'F-150': 'Пікап', Challenger: 'Купе' };
-export const withBody = (c) => (c.body && c.body !== '—' ? c : { ...c, body: CROSSOVERS.includes(c.model) ? 'Кросовер' : BODY_OF[c.model] || '—' });
-
-export const period = (d = new Date()) => `${d.toISOString().slice(0, 7)}-${d.getUTCDate() < 15 ? 'A' : 'B'}`;
+/** Понеділок поточного тижня: коли змінюється — збираємо список заново. */
+export const period = (d = new Date()) => { const m = new Date(d); m.setUTCDate(m.getUTCDate() - ((m.getUTCDay() + 6) % 7)); return m.toISOString().slice(0, 10); };
 
 /** Лише підтверджений продаж («Sold on Approval» ще може не відбутися). */
 export const confirmed = (r) => r.auction?.result_confirmed === true && r.auction?.outcome_status === 'Sold'
-  && r.pricing?.sale_price_usd >= 1500 && r.year >= 2015 && Boolean(r.auction?.last_sold_day);
+  && r.pricing?.sale_price_usd > 0 && Boolean(r.auction?.last_sold_day);
 
 const gearOf = (v) => (/manual/i.test(v || '') ? 'Механіка' : /auto|cvt/i.test(v || '') ? 'Автомат' : '—');
 const driveOf = (v) => (/all|awd|4x4|4wd|four/i.test(v || '') ? 'Повний' : /front|fwd/i.test(v || '') ? 'Передній' : /rear|rwd/i.test(v || '') ? 'Задній' : '—');
 
-export function pickSold(rows, [make, model], mapCar) {
-  return rows.filter(confirmed).map((r) => {
-    const car = mapCar(r);
-    return { ...car, vin: r.vin, make, model, trim: r.model || '', gear: gearOf(r.vehicle_specs?.transmission), drive: driveOf(r.vehicle_specs?.drive_type), bid: Math.round(r.pricing.sale_price_usd), saleDate: r.auction.last_sold_day, images: car.images.slice(0, 10) };
-  }).filter((c) => c.images.length >= 4).slice(0, PER_MODEL);
+export function toCard(r, mapCar, make, model) {
+  const car = mapCar(r);
+  return { ...car, vin: r.vin, make: make || car.make, model: model || car.model, gear: gearOf(r.vehicle_specs?.transmission), drive: driveOf(r.vehicle_specs?.drive_type), bid: Math.round(r.pricing.sale_price_usd), saleDate: r.auction.last_sold_day, images: car.images.slice(0, 10) };
 }
+const newest = (a, b) => String(b.saleDate).localeCompare(String(a.saleDate));
 
 let ready;
 const prepare = (env) => (ready ||= env.DB.prepare('CREATE TABLE IF NOT EXISTS show_cache (k TEXT PRIMARY KEY, body TEXT NOT NULL, at INTEGER NOT NULL)').run());
@@ -65,29 +54,69 @@ export async function showcaseTick(env, { upstream, mapCar }) {
     const res = await upstream(env, '/vehicles', [['lot_sub_status', 'Ended'], ['make', make.toUpperCase()], ['model', model.toUpperCase()], ['year_from', '2015'], ['per_page', '20']]);
     if (res.status === 429 || res.status === 401 || res.status === 403) return { state: 'limit', next };
     const rows = res.ok ? (await res.json()).data || [] : [];
-    await save(env, `part:${next}`, { period: p, cars: pickSold(rows, TARGETS[next], mapCar) });
+    const best = rows.filter(confirmed).map((r) => toCard(r, mapCar, make, model)).filter((c) => c.images.length >= 4 && c.bid >= 1500).sort(newest)[0];
+    await save(env, `latest:${next}`, { period: p, car: best || null });
     next += 1;
     await save(env, 'state', { period: p, next });
   }
   if (next < TARGETS.length) return { state: 'collecting', next };
 
-  const parts = [];
+  const cars = [];
   for (let i = 0; i < TARGETS.length; i += 1) {
-    const part = (await load(env, `part:${i}`))?.data;
-    parts.push(part?.period === p ? part.cars : []);
+    const part = (await load(env, `latest:${i}`))?.data;
+    if (part?.period === p && part.car) cars.push(part.car);
   }
-  // по одному авто кожної моделі за коло — щоб однакові не стояли поруч
-  const seen = new Set(); const cars = [];
-  for (let n = 0; n < PER_MODEL; n += 1) for (const list of parts) { const c = list[n]; if (c && !seen.has(c.id)) { seen.add(c.id); cars.push(c); } }
-  if (cars.length >= MIN_LIST) await save(env, 'current', { period: p, cars });
+  cars.sort(newest);
+  if (cars.length >= LATEST) await save(env, 'current', { period: p, cars: cars.slice(0, LATEST) });
   return { state: 'built', total: cars.length };
 }
 
-export async function showcase(request, env, h, helpers) {
+/** Параметри пошуку проданих: лише перевірені значення. */
+export function soldParams(query) {
+  const text = (k) => { const v = String(query.get(k) || '').trim(); return /^[A-Za-z0-9 .\-()/&]{1,40}$/.test(v) ? v.toUpperCase() : ''; };
+  const year = (k) => (/^(19|20)\d\d$/.test(query.get(k) || '') ? query.get(k) : '');
+  const make = text('make');
+  if (!make) return null;
+  const platform = ['copart', 'iaai'].includes(query.get('platform')) ? query.get('platform') : '';
+  const params = [['lot_sub_status', 'Ended'], ['make', make], ['model', text('model')], ['year_from', year('year_from')], ['year_to', year('year_to')], ['platform', platform], ['per_page', '20']];
+  return params.filter(([, v]) => v);
+}
+
+async function soldList(request, env, ctx, { upstream, mapCar, cached }) {
+  const query = new URL(request.url).searchParams;
+  const params = soldParams(query);
+  if (!params) return { status: 400, body: JSON.stringify({ error: 'bad_query', message: 'Оберіть марку.' }) };
+  const cursor = String(query.get('cursor') || '').slice(0, 6000);
+  const key = `sold/${params.map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&')}&c=${encodeURIComponent(cursor)}`;
+  return cached(request, ctx, key, TTL_SOLD, async () => {
+    const cars = [];
+    let next = cursor;
+    // на сторінці бувають непідтверджені продажі, тому за потреби беремо ще одну
+    for (let page = 0; page < 2 && cars.length < 6; page += 1) {
+      const res = await upstream(env, '/vehicles', next ? [...params, ['cursor', next]] : params);
+      if (res.status === 429) return { status: 429, body: JSON.stringify({ error: 'rate_limited', message: 'Забагато запитів, спробуйте пізніше.' }) };
+      if (!res.ok) return { status: 502, body: JSON.stringify({ error: 'upstream', message: 'Сервіс тимчасово недоступний.' }) };
+      const j = await res.json();
+      cars.push(...(j.data || []).filter(confirmed).map((r) => toCard(r, mapCar)));
+      next = j.meta?.has_more ? j.meta?.next_cursor || '' : '';
+      if (!next) break;
+    }
+    cars.sort(newest);
+    return { status: 200, body: JSON.stringify({ data: cars, next: next || null }) };
+  });
+}
+
+export async function showcase(request, env, ctx, h, helpers) {
   const json = (data, status = 200, extra = {}) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...extra, ...h } });
-  if (new URL(request.url).pathname.replace(/\/+$/, '') === '/showcase/tick') return json(await showcaseTick(env, helpers));
+  const path = new URL(request.url).pathname.replace(/\/+$/, '');
+  if (path === '/sold-list') {
+    const r = await soldList(request, env, ctx, helpers);
+    return new Response(r.body, { status: r.status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...h } });
+  }
+  if (path === '/showcase/tick') return json(await showcaseTick(env, helpers));
   if (!env.DB) return json({ data: [] });
   await prepare(env);
   const current = await load(env, 'current');
-  return json({ data: (current?.data.cars || []).map(withBody), updatedAt: current ? new Date(current.at).toISOString() : null }, 200, { 'Cache-Control': 'public, max-age=900' });
+  const cars = [...(current?.data.cars || [])].sort(newest).slice(0, LATEST);
+  return json({ data: cars, updatedAt: current ? new Date(current.at).toISOString() : null }, 200, { 'Cache-Control': 'public, max-age=900' });
 }

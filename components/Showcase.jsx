@@ -4,43 +4,32 @@ import LotModal from './LotModal';
 import LotRequestModal from './LotRequest';
 import Icon from './Icon';
 import { SOLD_API } from '@/lib/sold';
+import { MAKES } from '@/lib/carForm';
+import { BRANDS } from '@/lib/brands';
 
 const fmt = (n) => Number(n).toLocaleString('uk-UA');
 const dateUa = (d) => new Date(d).toLocaleDateString('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric' });
-const PAGE = 10;
-const EMPTY = { vin: '', country: '', body: '', make: '', model: '', year_from: '', year_to: '', price_from: '', price_to: '' };
-const COUNTRY = { usa: 'США', canada: 'Канада' };
-const SORTS = {
-  new: ['Від нових до старих', (a, b) => b.saleDate.localeCompare(a.saleDate)],
-  old: ['Від старих до нових', (a, b) => a.saleDate.localeCompare(b.saleDate)],
-  cheap: ['Спочатку дешевші', (a, b) => a.bid - b.bid],
-  expensive: ['Спочатку дорожчі', (a, b) => b.bid - a.bid],
-};
-const uniq = (list) => [...new Set(list.filter((v) => v && v !== '—'))].sort();
-
-const match = (c, f) => (!f.vin || String(c.vin).toLowerCase().includes(f.vin.trim().toLowerCase()))
-  && (!f.country || c.country === f.country) && (!f.body || c.body === f.body)
-  && (!f.make || c.make === f.make) && (!f.model || c.model === f.model)
-  && (!f.year_from || c.year >= Number(f.year_from)) && (!f.year_to || c.year <= Number(f.year_to))
-  && (!f.price_from || c.bid >= Number(f.price_from)) && (!f.price_to || c.bid <= Number(f.price_to));
+const EMPTY = { make: '', model: '', year_from: '', year_to: '', platform: '' };
+const YEARS = Array.from({ length: new Date().getFullYear() - 1999 }, (_, i) => new Date().getFullYear() - i);
+const modelsOf = (make) => (BRANDS.find((b) => b.name === make)?.models || []).map((m) => m.model);
 
 function Card({ c, onOpen, onAsk }) {
   const specs = [
-    ['route', c.km > 0 ? `${fmt(Math.round(c.km / 1000))} тис. км` : '—'], ['clock', c.year],
-    ['bolt', c.fuel], ['wrench', c.gear || '—'],
-    ['box', c.engine], ['car', c.drive && c.drive !== '—' ? `${c.drive} привід` : '—'],
-  ];
+    ['route', c.km > 0 ? `${fmt(Math.round(c.km / 1000))} тис. км` : ''], ['clock', c.year],
+    ['bolt', c.fuel], ['wrench', c.gear],
+    ['box', c.engine], ['car', c.drive && c.drive !== '—' ? `${c.drive} привід` : ''],
+  ].filter(([, v]) => v && v !== '—');
   return (
     <article className="show-card">
       <div className="show-photo" onClick={() => onOpen(c)}>
-        <img src={c.image} alt={`${c.year} ${c.make} ${c.model}, продано на аукціоні`} loading="lazy" />
+        {c.image && <img src={c.image} alt={`${c.year} ${c.make} ${c.model}, продано на аукціоні`} loading="lazy" />}
         <span className="show-vin"><Icon name="car" size={14} />{c.vin}</span>
       </div>
       <div className="show-info">
         <h3>{c.make} {c.model} {c.year}</h3>
         <small>продано на аукціоні {c.auction} за</small>
         <b className="show-price">${fmt(c.bid)}</b>
-        <ul className="show-specs">{specs.map(([icon, value], i) => <li key={i}><Icon name={icon} size={18} />{value}</li>)}</ul>
+        <ul className="show-specs">{specs.map(([icon, value]) => <li key={icon}><Icon name={icon} size={18} />{value}</li>)}</ul>
         <p className="show-date"><Icon name="clock" size={16} />Дата продажу: <b>{dateUa(c.saleDate)}</b></p>
         <div className="show-btns">
           <button className="btn btn-fire" type="button" onClick={() => onOpen(c)}>Переглянути автомобіль</button>
@@ -51,78 +40,93 @@ function Card({ c, onOpen, onAsk }) {
   );
 }
 
-/** Каталог проданих на аукціонах США авто: ціна й дата торгів, ціну «під ключ» — у менеджера. */
+/** Пошук проданих авто за маркою й моделлю та 5 останніх продажів. */
 export default function Showcase() {
-  const [list, setList] = useState({ cars: [], updatedAt: null });
   const [f, setF] = useState(EMPTY);
-  const [sort, setSort] = useState('new');
-  const [shown, setShown] = useState(PAGE);
-  const [panel, setPanel] = useState(false);
+  const [found, setFound] = useState({ loading: false, error: '', cars: null, next: null, query: '' });
+  const [latest, setLatest] = useState([]);
   const [open, setOpen] = useState(null);
   const [ask, setAsk] = useState(null);
 
   useEffect(() => {
     if (!SOLD_API) return;
-    fetch(`${SOLD_API}/showcase`).then((r) => r.json()).then((j) => setList({ cars: j.data || [], updatedAt: j.updatedAt })).catch(() => {});
+    fetch(`${SOLD_API}/showcase`).then((r) => r.json()).then((j) => setLatest((j.data || []).slice(0, 5))).catch(() => {});
   }, []);
 
-  if (!list.cars.length) return null;
-  const set = (k, v) => { setF((p) => ({ ...p, [k]: v, ...(k === 'make' ? { model: '' } : {}) })); setShown(PAGE); };
-  const cars = list.cars.filter((c) => match(c, f)).sort(SORTS[sort][1]);
-  const years = uniq(list.cars.map((c) => c.year)).reverse();
+  const set = (k) => (e) => setF((p) => ({ ...p, [k]: e.target.value, ...(k === 'make' ? { model: '' } : {}) }));
+
+  const load = async (query, cursor) => {
+    setFound((p) => ({ ...(cursor ? p : { cars: null, next: null }), loading: true, error: '', query }));
+    try {
+      const res = await fetch(`${SOLD_API}/sold-list?${query}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`);
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(j.message || 'Не вдалося виконати пошук.');
+      setFound((p) => {
+        const before = cursor ? p.cars || [] : [];
+        const have = new Set(before.map((c) => c.id));
+        return { loading: false, error: '', cars: [...before, ...j.data.filter((c) => !have.has(c.id))], next: j.next, query };
+      });
+    } catch (e) {
+      setFound((p) => ({ ...p, loading: false, error: e.message }));
+    }
+  };
+  const submit = (e) => {
+    e.preventDefault();
+    if (!f.make) { setFound({ loading: false, error: 'Оберіть марку.', cars: null, next: null, query: '' }); return; }
+    load(new URLSearchParams(Object.entries(f).filter(([, v]) => v.trim())).toString());
+  };
+
   const select = (key, label, options) => (
     <label>{label}
-      <select value={f[key]} onChange={(e) => set(key, e.target.value)}>
+      <select value={f[key]} onChange={set(key)}>
         <option value="">Усі</option>
         {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
     </label>
   );
   const same = (arr) => arr.map((v) => [v, v]);
-  const price = (key, label) => <label>{label}<input type="number" min="0" step="500" inputMode="numeric" value={f[key]} onChange={(e) => set(key, e.target.value)} placeholder="$" /></label>;
+  const card = (c) => <Card key={c.id} c={c} onOpen={setOpen} onAsk={setAsk} />;
 
   return (
-    <section className="section tight" id="showcase">
-      <div className="container">
-        <h2 className="h2">Продані авто <span className="grad">з аукціонів США</span></h2>
-        <p className="lead">За скільки такі авто продали на Copart та IAAI. Це результати торгів, а не наші поставки. Скільки таке авто коштуватиме «під ключ», підкаже менеджер.</p>
+    <>
+      <section className="section tight" id="sold-filter">
+        <div className="container" style={{ maxWidth: 900 }}>
+          <h2 className="h2">Пошук проданих <span className="grad">за маркою й моделлю</span></h2>
+          <p className="lead">За скільки такі авто продали на Copart та IAAI. Це результати торгів, а не наші поставки.</p>
+          <form className="sold-filter" onSubmit={submit}>
+            {select('make', 'Марка', same(MAKES))}
+            <label>Модель
+              <input value={f.model} onChange={set('model')} list="sold-models" placeholder="Напр. Camry" maxLength={40} />
+              <datalist id="sold-models">{modelsOf(f.make).map((m) => <option key={m} value={m} />)}</datalist>
+            </label>
+            {select('year_from', 'Рік від', same(YEARS))}
+            {select('year_to', 'Рік до', same(YEARS))}
+            {select('platform', 'Аукціон', [['copart', 'Copart'], ['iaai', 'IAAI']])}
+            <button className="btn btn-fire" type="submit" disabled={found.loading}>{found.loading ? 'Шукаємо…' : 'Показати продані'}</button>
+          </form>
 
-        <div className="show-top">
-          <b>Знайдено {fmt(cars.length)} авто</b>
-          <input value={f.vin} onChange={(e) => set('vin', e.target.value)} placeholder="Пошук за VIN" aria-label="Пошук за VIN у каталозі" autoCapitalize="characters" spellCheck="false" />
-          <label>Сортувати:
-            <select value={sort} onChange={(e) => setSort(e.target.value)}>
-              {Object.entries(SORTS).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}
-            </select>
-          </label>
-        </div>
-
-        <div className="show-grid">
-          <aside className={`show-filters ${panel ? 'open' : ''}`}>
-            <button type="button" className="show-toggle" onClick={() => setPanel(!panel)} aria-expanded={panel}>Фільтри {panel ? '▴' : '▾'}</button>
-            <div className="show-fields">
-              <button type="button" className="show-clear" onClick={() => { setF(EMPTY); setShown(PAGE); }}>Очистити фільтр</button>
-              {select('country', 'Країна покупки', uniq(list.cars.map((c) => c.country)).map((v) => [v, COUNTRY[v] || v]))}
-              {select('body', 'Тип кузова', same(uniq(list.cars.map((c) => c.body))))}
-              {select('make', 'Марка', same(uniq(list.cars.map((c) => c.make))))}
-              {f.make && select('model', 'Модель', same(uniq(list.cars.filter((c) => c.make === f.make).map((c) => c.model))))}
-              {select('year_from', 'Рік від', same(years))}
-              {select('year_to', 'Рік до', same(years))}
-              {price('price_from', 'Ціна на аукціоні від')}
-              {price('price_to', 'Ціна на аукціоні до')}
+          {found.error && <div className="vin-msg">{found.error}</div>}
+          {found.cars && (
+            <div className="sold-results" aria-live="polite">
+              {found.cars.map(card)}
+              {!found.cars.length && <div className="empty">{found.next ? 'Поки не знайшли підтверджених продажів — натисніть «Показати ще».' : 'Проданих авто за таким запитом не знайдено. Перевірте назву моделі.'}</div>}
+              {found.next && <div style={{ textAlign: 'center', marginTop: 20 }}><button className="btn" type="button" disabled={found.loading} onClick={() => load(found.query, found.next)}>{found.loading ? 'Шукаємо…' : 'Показати ще'}</button></div>}
             </div>
-          </aside>
-
-          <div>
-            {cars.slice(0, shown).map((c) => <Card key={c.id} c={c} onOpen={setOpen} onAsk={setAsk} />)}
-            {!cars.length && <div className="empty">За такими параметрами нічого не знайдено. Спробуйте прибрати частину фільтрів.</div>}
-            {shown < cars.length && <div style={{ textAlign: 'center', marginTop: 28 }}><button className="btn" type="button" onClick={() => setShown(shown + PAGE)}>Показати ще</button></div>}
-            {list.updatedAt && <p className="k-note">Список оновлено {dateUa(list.updatedAt)}. Оновлюємо двічі на місяць.</p>}
-          </div>
+          )}
         </div>
-      </div>
+      </section>
+
+      {latest.length > 0 && (
+        <section className="section tight" id="latest">
+          <div className="container" style={{ maxWidth: 900 }}>
+            <h2 className="h2">Останні <span className="grad">продані авто</span></h2>
+            <p className="lead" style={{ marginBottom: 24 }}>Оновлюємо раз на тиждень.</p>
+            {latest.map(card)}
+          </div>
+        </section>
+      )}
       {open && <LotModal car={open} priceLabel="Продано на аукціоні за" onClose={() => setOpen(null)} />}
-      {ask && <LotRequestModal car={ask} kind="calc" source="Продані лоти — каталог" onClose={() => setAsk(null)} />}
-    </section>
+      {ask && <LotRequestModal car={ask} kind="calc" source="Продані лоти" onClose={() => setAsk(null)} />}
+    </>
   );
 }
