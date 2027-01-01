@@ -121,11 +121,9 @@ export default function CatalogBrowser() {
       {techPage && <div className="tech-hint"><a className="btn btn-fire" href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/tehnika/${techPage.slug}/`}>Відкрити розділ «{techPage.nav}» →</a></div>}
       {intent.kinds.length > 0 && <IntentPanel kinds={intent.kinds} source="Пошук у каталозі" />}
       <div className="live-bar">
-        <span className={`dot ${demo ? 'demo' : ''}`} />
-        {demo ? 'Демо-дані' : LIVE ? 'Весь каталог Copart та IAAI' : 'Дані аукціонів'}
-        {updated && <> · оновлено {new Date(updated).toLocaleString('uk-UA', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</>}
-        {!LIVE && <b>{all.length} лотів</b>}
-        {LIVE && <b>показано {items.length}</b>}
+        <b>{LIVE ? `Показано ${items.length}` : `Лотів: ${all.length}`}</b>
+        {demo && <span>Демо-дані</span>}
+        {updated && <span>{new Date(updated).toLocaleString('uk-UA', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</span>}
       </div>
       {live.error && LIVE && <div className="vin-msg" style={{ marginBottom: 20 }}>{live.error}</div>}
       <div className="cars" key={LIVE ? `${live.items.length ? 'r' : 'e'}${JSON.stringify(f)}` : `${JSON.stringify(f)}${local.cars.length}`} data-stagger>

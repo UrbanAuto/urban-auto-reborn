@@ -187,9 +187,8 @@ export default function ChinaSearch() {
       <div id="china-results" />
       {res.status === 'ok' && (
         <div className="live-bar">
-          <span className="dot" />Пошук по оголошеннях Che168, Китай
-          {res.updated && <> · оновлено {new Date(res.updated).toLocaleString('uk-UA', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</>}
-          <b>знайдено {num(res.total)}</b>
+          <b>Знайдено {num(res.total)}</b>
+          {res.updated && <span>{new Date(res.updated).toLocaleString('uk-UA', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</span>}
         </div>
       )}
       {res.status === 'error' && <div className="vin-msg" style={{ marginBottom: 20 }}>{res.error}</div>}

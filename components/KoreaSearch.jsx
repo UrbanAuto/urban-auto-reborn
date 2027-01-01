@@ -204,9 +204,8 @@ export default function KoreaSearch() {
       <div id="korea-results" />
       {res.status === 'ok' && (
         <div className="live-bar">
-          <span className="dot" />{res.source === 'pick' ? 'Добірка дня з Encar, Корея' : 'Пошук по всіх оголошеннях Encar'}
-          {res.updated && <> · оновлено {new Date(res.updated).toLocaleString('uk-UA', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</>}
-          <b>{res.source === 'pick' && !dirty ? 'у добірці' : 'знайдено'} {num(res.total)}</b>
+          <b>{res.source === 'pick' && !dirty ? 'У добірці' : 'Знайдено'} {num(res.total)}</b>
+          {res.updated && <span>{new Date(res.updated).toLocaleString('uk-UA', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</span>}
         </div>
       )}
       {res.limited && <div className="vin-msg" style={{ marginBottom: 20 }}>Ліміт пошуку на сьогодні вичерпано — показуємо збіги з добірки дня.</div>}
