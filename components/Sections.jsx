@@ -179,6 +179,7 @@ export function Footer() {
           <nav className="footer-col" aria-label="Авто">
             <b>Авто</b>
             {SEO_PAGES.map((p) => <a key={p.slug} href={`${BASE}/${p.slug}/`}>{p.nav}</a>)}
+            <a href={`${BASE}/avto-z-korei/`}>Авто з Кореї</a>
             <a href={`${BASE}/sold/`}>За скільки продано авто</a>
             <a href={`${BASE}/marky/`}>Усі марки авто</a>
           </nav>

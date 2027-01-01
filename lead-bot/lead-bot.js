@@ -114,6 +114,8 @@ async function handleUpdate(env, update) {
 export default {
   // Щогодини: о REPORT_HOUR за Києвом один раз надсилаємо власнику звіт за вчора й прибираємо дані, старші 90 днів
   async scheduled(event, env) {
+    // щогодини: крок «добірки дня» з Кореї на сервері пошуку (без ключа там нічого не відбувається)
+    await env.SEARCH?.fetch('https://search/korea/tick').catch((e) => console.log('korea tick', e.message));
     const now = kyiv();
     if (!env.DB || now.hour !== Number(env.REPORT_HOUR || 9)) return;
     await env.DB.prepare('DELETE FROM visits WHERE ts < ?1').bind(Date.now() - 90 * 86400000).run();

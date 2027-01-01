@@ -17,3 +17,8 @@ database_id = "49eed876-a53e-490e-9bdc-6a172098914d"
 
 [triggers]
 crons = ["0 * * * *"]
+
+# Сервер пошуку: звідси щогодини запускається «добірка дня» з Кореї
+[[services]]
+binding = "SEARCH"
+service = "urban-auto-sold-search"

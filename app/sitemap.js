@@ -10,6 +10,7 @@ export default function sitemap() {
   return [
     { url: url('/'), lastModified: now, changeFrequency: 'weekly', priority: 1 },
     { url: url('/catalog/'), lastModified: now, changeFrequency: 'daily', priority: 0.8 },
+    { url: url('/avto-z-korei/'), lastModified: now, changeFrequency: 'daily', priority: 0.8 },
     { url: url('/sold/'), lastModified: now, changeFrequency: 'monthly', priority: 0.5 },
     { url: url('/company/'), lastModified: now, changeFrequency: 'monthly', priority: 0.5 },
     { url: url('/tehnika/'), lastModified: now, changeFrequency: 'weekly', priority: 0.8 },

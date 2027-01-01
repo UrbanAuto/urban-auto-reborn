@@ -695,3 +695,15 @@ details.more > .faq { display: grid; grid-template-columns: 1fr; gap: 10px; marg
 /* Сторінка 404 */
 .notfound { min-height: 100svh; display: grid; align-content: center; justify-items: center; gap: 14px; text-align: center; padding: 40px 20px; }
 .notfound-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
+
+/* Авто з Кореї */
+.k-chips { margin: 0 0 16px; }
+.k-chips .tab { padding: 9px 16px; }
+.k-filters input, .k-filters select { flex-basis: 170px; }
+.k-filters .btn { flex: 0 0 auto; }
+.k-badge { color: var(--muted); font-size: 13.5px; }
+.k-note { margin-top: 18px; font-size: 13px; color: var(--muted); }
+.k-request { margin-inline: auto; }
+.k-request h2 { font-family: var(--font-display); font-size: clamp(22px, 3vw, 28px); margin-bottom: 16px; }
+.k-text { margin: 40px auto 0; }
+@media (max-width: 720px) { .k-filters .btn { flex: 1 0 100%; } }
