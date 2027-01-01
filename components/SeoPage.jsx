@@ -2,6 +2,7 @@
 import Motion from './Motion';
 import Header from './Header';
 import Order from './Order';
+import Calculator from './Calculator';
 import { IntentPanel } from './Extras';
 import { Footer } from './Sections';
 import { SEO_PAGES } from '@/lib/seoPages';
@@ -22,6 +23,7 @@ export default function SeoPage({ slug }) {
           <p className="lead">{p.intro}</p>
           <div className="seo-cta">
             <a className="btn btn-fire" href="#order">Залишити заявку</a>
+            {p.calc && <a className="btn" href="#calc">Порахувати вартість</a>}
             <a className="btn" href={`${BASE}/catalog/`}>Каталог лотів</a>
             <a className="btn" href={`https://t.me/${SITE.telegram}`} target="_blank" rel="noopener noreferrer">Написати в Telegram</a>
           </div>
@@ -44,6 +46,7 @@ export default function SeoPage({ slug }) {
             <ul className="seo-links">{SEO_PAGES.filter((x) => x.slug !== p.slug).map((x) => <li key={x.slug}><a href={`${BASE}/${x.slug}/`}>{x.nav}</a></li>)}</ul>
           </section>
         </article>
+        {p.calc && <Calculator />}
         <Order />
       </main>
       <Footer />

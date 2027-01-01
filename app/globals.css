@@ -866,3 +866,5 @@ details.more > .faq { display: grid; grid-template-columns: 1fr; gap: 10px; marg
 
 /* Лот без ставок: замість «$0» */
 .price b.nobid, .m-price b.nobid { font-size: 15px; font-weight: 700; color: var(--muted); }
+
+.since { margin: 14px 0 0; font-size: 14px; color: var(--muted); }

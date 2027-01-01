@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { AUCTIONS, REVIEWS, FAQ, FAQ_TOP, USP, SITE } from '@/lib/data';
+import { AUCTIONS, REVIEWS, FAQ, FAQ_TOP, USP, SITE, COMPANY_UA } from '@/lib/data';
 import { viberLink, whatsappLink } from '@/lib/contact';
 import { Brand } from './Header';
 import Icon from './Icon';
@@ -39,6 +39,7 @@ export function About() {
         <div className="stats five" data-stagger>
           {s.map(([n, suf, l]) => <div className="stat" key={l}><b data-count={n} data-suffix={suf}>{n}{suf}</b><span>{l}</span></div>)}
         </div>
+        <p className="since">Urban Auto в Україні працює з 2023 року.</p>
         <h3 className="h3" data-reveal>Чому з нами спокійніше</h3>
         <div className="usp-grid">
           {USP.map((u) => <div className="usp" key={u.title}><i><Icon name={u.icon} /></i><h4>{u.title}</h4><p>{u.text}</p></div>)}
@@ -141,7 +142,7 @@ export function Contacts() {
       <div className="container">
         <h2 className="h2" data-reveal>Контакти</h2>
         <p className="lead">Приїжджайте в офіс або напишіть — відповімо протягом 15 хвилин у робочий час. Ми є в Америці, в Україні та в Польщі (Варшава).</p>
-        <p className="us-ops">Операції в США: <a href={`${BASE}/company/`}>URBAN AUTO LLC</a> (Флорида, США)</p>
+        <p className="us-ops">В Україні: {COMPANY_UA.shortName}, ЄДРПОУ {COMPANY_UA.code}. У США: URBAN AUTO LLC (Флорида). <a href={`${BASE}/pro-kompaniiu/`}>Про компанію</a></p>
         <div className="contact-grid">
           <a className="c-card" href={`tel:${SITE.phone}`}><small>Телефон менеджера</small><b>{SITE.phoneLabel}</b></a>
           <div className="c-card">
@@ -202,6 +203,8 @@ export function Footer() {
           </div>
         </div>
         <p className="footer-legal">
+          {COMPANY_UA.shortName}, код ЄДРПОУ {COMPANY_UA.code} · <a href={`${BASE}/pro-kompaniiu/`}>Про компанію</a>
+          <br />
           URBAN AUTO LLC · Florida limited liability company, document No. L26000221967 ·{' '}
           7901 4th St N, Ste 300, St. Petersburg, FL 33702, USA ·{' '}
           <a href="mailto:info@urban-auto.com.ua">info@urban-auto.com.ua</a> ·{' '}

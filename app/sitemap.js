@@ -15,6 +15,7 @@ export default function sitemap() {
     { url: url('/avto-v-dorozi/'), lastModified: now, changeFrequency: 'daily', priority: 0.8 },
     { url: url('/sold/'), lastModified: now, changeFrequency: 'monthly', priority: 0.5 },
     { url: url('/company/'), lastModified: now, changeFrequency: 'monthly', priority: 0.5 },
+    { url: url('/pro-kompaniiu/'), lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
     { url: url('/tehnika/'), lastModified: now, changeFrequency: 'weekly', priority: 0.8 },
     ...TECH_PAGES.map((p) => ({ url: url(`/tehnika/${p.slug}/`), lastModified: now, changeFrequency: 'daily', priority: 0.7 })),
     { url: url('/marky/'), lastModified: now, changeFrequency: 'weekly', priority: 0.7 },

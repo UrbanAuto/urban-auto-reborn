@@ -21,7 +21,8 @@ export default function Page() {
       <main className="page-top">
         <div className="container company">
           <h1 className="h2">Company information</h1>
-          <p>Urban Auto helps private clients buy and import vehicles from the United States, Canada, Europe, South Korea and China. Our U.S. operations are carried out by URBAN AUTO LLC, a limited liability company registered in the State of Florida, USA.</p>
+          <p>Urban Auto helps private clients buy and import vehicles from the United States, Canada, Europe, South Korea and China. Our U.S. operations are carried out by URBAN AUTO LLC, a limited liability company registered in the State of Florida, USA. In Ukraine we have been working since 2023 as LLC Urban Invest Group (EDRPOU code 45203932).</p>
+          <p><a href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/pro-kompaniiu/`} hrefLang="uk">Про компанію українською</a></p>
 
           <h2>Legal details</h2>
           <table>
@@ -39,7 +40,7 @@ export default function Page() {
           <p>Customs clearance, delivery and repairs in Ukraine are handled by the Urban Auto team in Kyiv: 7A Klovskyi Descent, Kyiv, Ukraine.</p>
 
           <h2>How clients pay</h2>
-          <p>Clients pay URBAN AUTO LLC by bank transfer, based on an invoice issued by URBAN AUTO LLC. Payment details are sent only in our invoices from info@urban-auto.com.ua. We never ask clients to pay to personal cards or third-party accounts. If you receive payment details from any other address, contact us before paying.</p>
+          <p>Clients in Ukraine pay the deposit to our Ukrainian company, LLC Urban Invest Group (EDRPOU code 45203932). Clients in the EU may pay to the U.S. account of URBAN AUTO LLC. Invoices from URBAN AUTO LLC are sent only from info@urban-auto.com.ua. We never ask clients to pay to personal cards or third-party accounts. If you receive payment details from any other address, contact us before paying.</p>
 
           <h2>Contact</h2>
           <ul>
