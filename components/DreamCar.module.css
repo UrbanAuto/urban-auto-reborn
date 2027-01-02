@@ -16,7 +16,13 @@
 .stage figcaption { margin-top: 10px; text-align: center; font-size: 12px; color: var(--muted); }
 .stage figcaption small { display: block; margin-top: 2px; font-size: 10px; }
 .stage figcaption small a { color: inherit; text-decoration: underline; }
-.photo { display: block; width: auto; height: auto; max-width: 100%; max-height: 52vh; margin: 0 auto; border-radius: 16px; }
+.stage { scroll-margin-top: 72px; }
+.stage.plain { background: linear-gradient(180deg, #fff 55%, #eceef3 100%); }
+.carName { display: block; text-align: center; font-size: 22px; letter-spacing: -.01em; margin-bottom: 8px; }
+.studio { opacity: 0; transform: translateX(28px); transition: opacity .35s ease, transform .5s cubic-bezier(.2, .8, .2, 1); }
+.shown { opacity: 1; transform: none; }
+.photo { display: block; width: auto; height: auto; max-width: 100%; max-height: 52vh; margin: 0 auto; filter: drop-shadow(0 16px 12px rgba(20, 24, 34, .24)); }
+@media (prefers-reduced-motion: reduce) { .studio { transition: none; transform: none; } }
 .car { width: 100%; height: auto; max-height: 52vh; margin-inline: auto; overflow: visible; }
 .paint { transition: fill .3s; }
 .spin { animation: spin .5s ease-out; transform-box: fill-box; transform-origin: center; }
@@ -120,7 +126,8 @@ textarea.field { resize: vertical; min-height: 92px; }
   .stage.loose { position: static; }
   .stage figcaption { margin-top: 2px; font-size: 11px; }
   .car { max-height: 20vh; max-height: 20svh; }
-  .photo { max-height: 22vh; max-height: 22svh; border-radius: 12px; }
+  .carName { font-size: 16px; margin-bottom: 2px; }
+  .photo { max-height: 22vh; max-height: 22svh; filter: drop-shadow(0 8px 6px rgba(20, 24, 34, .22)); }
   .panel { padding: 4px 14px 14px; border-radius: 22px; }
   .panel h2 { font-size: 20px; margin: 2px 0 10px; }
   .dots button { height: 24px; }

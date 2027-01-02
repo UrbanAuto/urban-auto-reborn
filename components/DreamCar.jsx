@@ -12,6 +12,7 @@ import { trackLead } from '@/lib/analytics';
 import { normPhone } from '@/lib/carForm';
 import { BODIES, BUDGETS, COLORS, DRIVES, EMPTY_CAR, EXTRAS, FUELS, GEARS, INTERIORS, KM_TO, MAKES, METHODS, POPULAR, SOURCES, WHEELS, YEARS_FROM, km, summaryRows } from '@/lib/dreamCar';
 import { findPhoto, modelsWithPhoto } from '@/lib/dreamPhotos';
+import CarPhoto from './CarPhoto';
 import s from './DreamCar.module.css';
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '';
@@ -255,8 +256,11 @@ function Configurator() {
   const title = headline(car);
   const models = [...new Set([...(brand?.models || []).map((m) => m.name.replace(`${brand.name} `, '')), ...modelsWithPhoto(car.make)])];
   const photo = findPhoto(car.make, car.model);
-  // На кроках «Тип кузова» та «Колір і диски» лишається малюнок: там вибір видно саме на ньому
-  const showPhoto = Boolean(photo) && (done || (step !== 0 && step !== 2));
+  // Після вибору моделі кнопкою показуємо авто (на телефоні воно могло лишитися вище екрана)
+  const pickModel = (name) => {
+    set('model')(name);
+    if (name) setTimeout(() => stage.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
+  };
 
   return (
     <section className={`${s.root} ${done ? '' : s.withBar}`}>
@@ -266,13 +270,14 @@ function Configurator() {
           <p>Опишіть авто, а менеджер скаже, що реально підібрати. Потрібні лише ім’я й телефон.</p>
         </div>
         <div className={s.layout}>
-          <figure className={`${s.stage} ${loose ? s.loose : ''}`} ref={stage}>
-            {showPhoto ? (
+          <figure className={`${s.stage} ${photo ? s.plain : ''} ${loose ? s.loose : ''}`} ref={stage}>
+            {photo ? (
               <>
-                <img className={s.photo} src={`${BASE}${photo.src}`} alt={`${photo.make} ${photo.model}`} />
+                <strong className={s.carName}>{photo.make} {photo.model}</strong>
+                <CarPhoto key={photo.src} photo={photo} paint={car.color ? color : null} base={BASE} />
                 <figcaption>
-                  Фото для прикладу: колір і комплектація можуть відрізнятися
-                  <small><a href={photo.page} {...EXT}>Фото: {photo.author}</a>, <a href={photo.licenseUrl} {...EXT}>{photo.license}</a></small>
+                  Фото для прикладу: диски й комплектація можуть відрізнятися
+                  <small><a href={photo.page} {...EXT}>Фото: {photo.author}</a>, <a href={photo.licenseUrl} {...EXT}>{photo.license}</a>; фон прибрано, колір змінюється</small>
                 </figcaption>
               </>
             ) : (
@@ -340,7 +345,7 @@ function Configurator() {
                       <h3><label htmlFor="dream-model">Модель</label></h3>
                       {models.length > 0 && (
                         <div className={s.chips}>
-                          {models.map((name) => <Chip key={name} on={car.model === name} onClick={() => set('model')(car.model === name ? '' : name)}>{name}</Chip>)}
+                          {models.map((name) => <Chip key={name} on={car.model === name} onClick={() => pickModel(car.model === name ? '' : name)}>{name}</Chip>)}
                         </div>
                       )}
                       <input id="dream-model" className={s.field} type="text" placeholder="Напишіть модель або пропустіть" maxLength={60} value={car.model} onChange={(e) => set('model')(e.target.value)} />
