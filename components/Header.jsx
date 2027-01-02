@@ -18,6 +18,7 @@ export function Brand({ home = true, onClick }) {
 
 /* Значки для меню на телефоні */
 const ICONS = {
+  dream: 'M12 3l2.5 5.5L20 9.5l-4 4 1 6-5-3-5 3 1-6-4-4 5.500-1z',
   catalog: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   road: 'M3 16V7h11v9M14 10h4l3 3v3h-7M5 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0M15 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
   korea: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
@@ -32,7 +33,7 @@ const ICONS = {
 const Ico = ({ id }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[id]} /></svg>;
 
 /* Дві групи в меню телефона */
-const CARS = ['catalog', 'road', 'korea', 'china', 'tehnika', 'sold'];
+const CARS = ['dream', 'catalog', 'road', 'korea', 'china', 'tehnika', 'sold'];
 
 export default function Header({ home = true }) {
   const [open, setOpen] = useState(false);
@@ -62,8 +63,9 @@ export default function Header({ home = true }) {
         <div className="container header-in">
           <Brand home={home} onClick={logo} />
           <nav className="nav">
-            {NAV.map((n) => <a key={n.id} className={[here(n), n.id === 'cabinet' && 'ring'].filter(Boolean).join(' ') || undefined} aria-current={here(n) && 'page'} href={href(n)} onClick={(e) => click(e, n)}>{n.label}</a>)}
+            {NAV.map((n) => <a key={n.id} className={[here(n), n.id === 'cabinet' && 'ring'].filter(Boolean).join(' ') || undefined} aria-current={here(n) && 'page'} href={href(n)} onClick={(e) => click(e, n)}>{n.label}{n.badge && <em className="new">{n.badge}</em>}</a>)}
           </nav>
+          {NAV.filter((n) => n.badge).map((n) => <a key={n.id} className={['head-new', here(n)].filter(Boolean).join(' ')} aria-current={here(n) && 'page'} href={href(n)} onClick={(e) => click(e, n)}>{n.label}<em className="new">{n.badge}</em></a>)}
           <button className={`burger ${open ? 'open' : ''}`} onClick={() => setOpen(!open)} aria-label="Меню" aria-expanded={open}><span /><span /><span /></button>
         </div>
       </header>
@@ -72,7 +74,7 @@ export default function Header({ home = true }) {
           <div key={title}>
             <p className="m-title">{title}</p>
             <div className={g ? 'm-group two' : 'm-group'}>
-              {items.map((n) => <a key={n.id} className={here(n)} aria-current={here(n) && 'page'} href={href(n)} onClick={(e) => click(e, n)}><Ico id={n.id} /><span>{n.label}</span></a>)}
+              {items.map((n) => <a key={n.id} className={here(n)} aria-current={here(n) && 'page'} href={href(n)} onClick={(e) => click(e, n)}><Ico id={n.id} /><span>{n.label}</span>{n.badge && <em className="new">{n.badge}</em>}</a>)}
             </div>
           </div>
         ))}

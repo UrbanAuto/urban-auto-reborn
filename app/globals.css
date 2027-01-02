@@ -905,3 +905,14 @@ details.more > .faq { display: grid; grid-template-columns: 1fr; gap: 10px; marg
 
 .lang-switch { margin: 0 0 12px; font-size: 15px; }
 .lang-switch a { text-decoration: underline; }
+
+/* Маленьке «новинка» біля конфігуратора: у меню та в шапці на телефоні */
+.nav a { position: relative; }
+.new { font-style: normal; font-size: 9px; line-height: 1; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #fff; background: var(--red); border-radius: 999px; padding: 3px 6px; white-space: nowrap; }
+.nav .new, .head-new .new { position: absolute; top: -10px; right: -2px; pointer-events: none; }
+.head-new { display: none; position: relative; margin-left: auto; font-size: 13px; font-weight: 700; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line-strong); background: #fff; white-space: nowrap; }
+.head-new.on { background: var(--fire-soft); color: #9b3232; }
+@media (max-width: 1180px) { .head-new { display: block; } }
+@media (max-width: 480px) { .header-in { gap: 10px; } }
+@media (max-width: 350px) { .head-new { padding: 7px 8px; font-size: 12px; } .head-new .new { display: none; } }
+@media (max-width: 1240px) { .nav a { padding-inline: 7px; } .nav a.ring { padding-inline: 9px; } }
