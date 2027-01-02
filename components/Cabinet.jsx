@@ -5,7 +5,7 @@ import Header from './Header';
 import AddCar from './AddCar';
 import Icon from './Icon';
 import { Footer } from './Sections';
-import { CITY_HINTS, REGIONS } from '@/lib/carForm';
+import { CITY_HINTS, REGIONS, normPhone } from '@/lib/carForm';
 import { changePassword, deleteAccount, getToken, login, logout, me, register, saveProfile, setStatus } from '@/lib/cabinet';
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '';
@@ -93,11 +93,23 @@ function Profile({ data, reload, onExit }) {
   const [pw, runPassword] = useAction();
   const [del, runDelete] = useAction();
   const [confirm, setConfirm] = useState(false);
+  const [newPhone, setNewPhone] = useState(false); // номер — це логін: для зміни просимо пароль
+  const changed = (value) => { const phone = normPhone(value); return Boolean(phone) && phone !== data.user.phone; };
   return (
     <>
       <h1 className="cab-title">Налаштування профілю</h1>
-      <form className="cab-form" onSubmit={(e) => { e.preventDefault(); const d = fields(e.currentTarget); runProfile(async () => { await saveProfile(d); await reload(); }, 'Зміни збережені.'); }}>
+      <form className="cab-form" onChange={(e) => { if (e.target.name === 'phone') setNewPhone(changed(e.target.value)); }} onSubmit={(e) => {
+        e.preventDefault();
+        const { password, ...d } = fields(e.currentTarget);
+        runProfile(async () => {
+          if (changed(d.phone) && !password) { setNewPhone(true); throw new Error('Щоб змінити номер, введіть пароль.'); }
+          await saveProfile(d, changed(d.phone) ? password : '', data.salt);
+          await reload();
+          setNewPhone(false);
+        }, 'Зміни збережені.');
+      }}>
         <ProfileFields values={data.user} />
+        {newPhone && <span className="full"><Password name="password" placeholder="Пароль, щоб змінити номер" autoComplete="current-password" /></span>}
         <div className="full"><Status s={p} /></div>
         <button className="btn btn-fire" type="submit" disabled={p.busy}>Застосувати зміни</button>
       </form>
@@ -150,8 +162,10 @@ function Cars({ title, cars, reload, actions, empty }) {
           <div>
             <h3>{c.make} {c.model} {c.year}</h3>
             <b>${fmt(c.price)}</b>
-            <small>№ {c.id} · опубліковано {dateUa(c.published)}{c.status === 'removed' ? ' · знято менеджером' : ''}</small>
-            {c.status !== 'removed' && (
+            <small>№ {c.id} · {c.status === 'pending' || c.status === 'rejected' ? 'надіслано' : 'опубліковано'} {dateUa(c.published)}{c.status === 'removed' ? ' · знято менеджером' : ''}</small>
+            {c.status === 'pending' && <small><br /><strong>🕓 На перевірці.</strong> З’явиться на сайті після схвалення.</small>}
+            {c.status === 'rejected' && <small><br /><strong>✕ Відхилено.</strong> Щоб дізнатися причину, напишіть менеджеру.</small>}
+            {['active', 'sold', 'archived'].includes(c.status) && (
               <div className="cab-car-btns">
                 {actions.map(([status, label]) => <button key={status} type="button" className="btn btn-sm" disabled={s.busy} onClick={() => run(async () => { await setStatus(c.id, status); await reload(); })}>{label}</button>)}
               </div>
@@ -165,8 +179,9 @@ function Cars({ title, cars, reload, actions, empty }) {
 
 export default function Cabinet() {
   const [data, setData] = useState(undefined); // undefined — перевіряємо, null — не увійшов
-  const [view, setView] = useState('profile'); // profile | sold | archive | add
+  const [view, setView] = useState('profile'); // profile | mine | sold | archive | add
   const [selling, setSelling] = useState(false);
+  const [sent, setSent] = useState(false); // щойно надіслали оголошення
   const [problem, setProblem] = useState('');
 
   const reload = useCallback(async () => {
@@ -177,22 +192,25 @@ export default function Cabinet() {
   }, []);
 
   useEffect(() => {
-    const sell = new URLSearchParams(window.location.search).has('sell');
+    const query = new URLSearchParams(window.location.search);
+    const sell = query.has('sell');
     setSelling(sell);
     if (sell) setView('add');
+    if (query.has('sent')) { setSent(true); setView('mine'); window.history.replaceState(null, '', window.location.pathname); }
     if (getToken()) reload(); else setData(null);
   }, [reload]);
 
   // після входу та при зміні розділу — на початок сторінки
   const signedIn = Boolean(data);
   useEffect(() => { window.scrollTo(0, 0); window.__lenis?.scrollTo(0, { immediate: true }); }, [view, signedIn]);
-  const open = (v) => setView(v);
+  const open = (v) => { setSent(false); setView(v); };
   const exit = async () => { await logout(); setData(null); setView('profile'); setSelling(false); };
 
   const cars = data?.cars || [];
   const sold = cars.filter((c) => c.status === 'sold');
   const archive = cars.filter((c) => c.status === 'archived' || c.status === 'removed');
   const active = cars.filter((c) => c.status === 'active');
+  const mine = cars.filter((c) => ['pending', 'rejected', 'active'].includes(c.status));
   const item = (id, icon, label, count) => (
     <button type="button" className={view === id ? 'on' : ''} onClick={() => open(id)}><Icon name={icon} size={18} />{label}{count !== undefined && <em>{count}</em>}</button>
   );
@@ -212,6 +230,7 @@ export default function Cabinet() {
                 <aside className="cab-side">
                   <p>Привіт, <b>{data.user.first}</b></p>
                   {item('profile', 'key', 'Налаштування профілю')}
+                  {item('mine', 'doc', 'Мої оголошення', mine.length)}
                   {item('sold', 'car', 'Продані автомобілі', sold.length)}
                   {item('archive', 'box', 'Архівні автомобілі', archive.length)}
                   <button type="button" className="btn btn-fire cab-sell" onClick={() => open('add')}>+ Продати авто</button>
@@ -219,6 +238,12 @@ export default function Cabinet() {
                 </aside>
                 <div className="cab-main">
                   {view === 'profile' && <Profile data={data} reload={reload} onExit={exit} />}
+                  {view === 'mine' && (
+                    <>
+                      {sent && <p className="cab-ok" role="status">{cars.some((c) => c.status === 'pending') ? '✓ Оголошення надіслано на перевірку. Воно з’явиться на сайті після схвалення.' : '✓ Оголошення опубліковане.'}</p>}
+                      <Cars title="Мої оголошення" cars={mine} reload={reload} actions={[['sold', 'Авто продано'], ['archived', 'Прибрати в архів']]} empty="Тут з’являться ваші оголошення." />
+                    </>
+                  )}
                   {view === 'sold' && <Cars title="Продані автомобілі" cars={sold} reload={reload} actions={[['archived', 'В архів'], ['active', 'Повернути на сайт']]} empty="Проданих авто ще немає." />}
                   {view === 'archive' && <Cars title="Архівні автомобілі" cars={archive} reload={reload} actions={[['active', 'Опублікувати знову'], ['sold', 'Продано']]} empty="В архіві порожньо." />}
                 </div>

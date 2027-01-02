@@ -55,8 +55,8 @@ export default function AddCar({ onCancel }) {
         setBusy(`Готуємо фото ${i + 1} з ${photos.length}…`);
         blobs.push(await shrink(photos[i].file));
       }
-      const id = await publishCar(car, blobs, setBusy);
-      window.location.href = `${BASE}/avto-v-dorozi/?id=${id}&new=1`;
+      await publishCar(car, blobs, setBusy);
+      window.location.href = `${BASE}/kabinet/?sent=1`;
     } catch (err) {
       setBusy('');
       setError(err.message);

@@ -4,11 +4,13 @@
 // Ключ: npx wrangler secret put XAPI_CHINA_KEY
 // Безкоштовний тариф: 500 запитів на місяць і 5 за хвилину. Тому запит іде лише на дію відвідувача
 // (добірки за розкладом немає), відповіді кешуються в D1, а лічильник не дає перевищити ліміт.
+import { burst, clientKey, dailyFor } from '../lib/limits.js';
 
 const API = 'https://api.xapichina.com/v1';
 const RATES = 'https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json';
 const MONTH = 480;
 const DAY = 40;
+const IP_DAY = 20; // з однієї адреси на добу: щоб один відвідувач (чи скрипт) не забрав увесь денний ліміт
 const TTL_FRONT = 60 * 60 * 12; // сторінка без фільтрів
 const TTL_LIST = 60 * 60 * 6;
 const TTL_CAR = 60 * 60 * 24;
@@ -33,8 +35,11 @@ async function count(env, k, limit) {
   const row = await env.DB.prepare('INSERT INTO china_usage (k, n) VALUES (?1, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1 WHERE n < ?2 RETURNING n').bind(k, limit).first();
   return !!row;
 }
-async function take(env) {
+async function take(env, who) {
   const day = new Date().toISOString().slice(0, 10);
+  // спершу лише читання: коли ліміт уже вибрано, нічого не пишемо в базу
+  if (await env.DB.prepare('SELECT 1 FROM china_usage WHERE (k = ?1 AND n >= ?2) OR (k = ?3 AND n >= ?4) LIMIT 1').bind(`day:${day}`, DAY, `month:${day.slice(0, 7)}`, MONTH).first()) return false;
+  if (!(await dailyFor(env, 'china-ip', who, IP_DAY))) return false;
   return (await count(env, `day:${day}`, DAY)) && (await count(env, `month:${day.slice(0, 7)}`, MONTH));
 }
 async function load(env, k) {
@@ -44,8 +49,8 @@ async function load(env, k) {
 const save = (env, k, data) => env.DB.prepare('INSERT INTO china_cache (k, body, at) VALUES (?1, ?2, ?3) ON CONFLICT(k) DO UPDATE SET body = ?2, at = ?3').bind(k, JSON.stringify(data), Date.now()).run();
 
 /** Один запит до сервісу. Повертає { status, data }; status 'limit' — власний ліміт вичерпано. */
-async function ask(env, path) {
-  if (!(await take(env))) return { status: 'limit' };
+async function ask(env, path, who) {
+  if (!(await take(env, who))) return { status: 'limit' };
   try {
     const res = await fetch(`${API}/${path}`, { headers: { 'X-API-Key': env.XAPI_CHINA_KEY, Accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
     if (res.ok) return { status: 200, data: await res.json() };
@@ -58,10 +63,10 @@ async function ask(env, path) {
 }
 
 /** Свіжа копія з бази → запит → стара копія. Порожні списки й помилки не кешуються. */
-async function cached(env, k, ttl, path, shape) {
+async function cached(env, k, ttl, path, shape, who) {
   const hit = await load(env, k);
   if (hit && Date.now() - hit.at < ttl * 1000) return { status: 200, data: hit.data, at: hit.at };
-  const res = await ask(env, path);
+  const res = await ask(env, path, who);
   if (res.status === 200) {
     const data = shape(res.data);
     if (!Array.isArray(data.data) || data.data.length) await save(env, k, data);
@@ -234,6 +239,8 @@ export async function china(request, env, ctx, headers) {
   // Ліміт запитів малий, тому пускаємо лише запити з нашого сайту
   const allowed = (env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim());
   if (!allowed.includes(request.headers.get('Origin') || '')) return json({ error: 'forbidden' }, 403, headers);
+  const who = clientKey(request);
+  if (!(await burst(env.RL_SEARCH, who))) return fail(429, headers);
   if (!env.XAPI_CHINA_KEY || !env.DB) return json({ error: 'not_configured' }, 503, headers);
 
   await prepare(env);
@@ -244,7 +251,7 @@ export async function china(request, env, ctx, headers) {
   if (path === '/china/car') {
     const id = String(url.searchParams.get('id') || '');
     if (!/^\d{5,14}$/.test(id)) return json({ error: 'invalid' }, 400, headers);
-    const out = await cached(env, `car6:${id}`, TTL_CAR, `cars/${id}?lang=en`, (c) => ({ car: mapDetail(c, r) }));
+    const out = await cached(env, `car6:${id}`, TTL_CAR, `cars/${id}?lang=en`, (c) => ({ car: mapDetail(c, r) }), who);
     return out.status === 200 ? json({ data: out.data.car }, 200, headers) : fail(out.status, headers);
   }
   if (path !== '/china') return json({ error: 'not_found' }, 404, headers);
@@ -253,7 +260,7 @@ export async function china(request, env, ctx, headers) {
   const page = num(url.searchParams.get('page'), 0, 200) || 0;
   const q = buildQuery(f, page, r);
   const ttl = Object.keys(f).length || page ? TTL_LIST : TTL_FRONT;
-  const out = await cached(env, `list4:${q}`, ttl, `search?${q}`, (j) => ({ data: mapList(j, r, f.make), total: j.total_count || 0, page, hasMore: !!j.next_page }));
+  const out = await cached(env, `list4:${q}`, ttl, `search?${q}`, (j) => ({ data: mapList(j, r, f.make), total: j.total_count || 0, page, hasMore: !!j.next_page }), who);
   if (out.status === 200) return json({ ...out.data, fetchedAt: new Date(out.at).toISOString() }, 200, headers);
   // 422 — сервіс не знає такої моделі чи поєднання фільтрів: це «нічого не знайдено», а не поломка
   if (out.status === 422) return json({ data: [], total: 0, page, hasMore: false }, 200, headers);

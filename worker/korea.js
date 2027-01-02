@@ -10,11 +10,13 @@
 //   • пошук за фільтрами кешується на 6 годин; кожен запит рахується, стоп на 95;
 //   • коли ліміт вичерпано — стара копія або фільтрація добірки дня.
 // Лічильник, кеш і добірка лежать у тій самій базі D1, що й статистика сайту (таблиці korea_*).
+import { burst, clientKey, dailyFor } from '../lib/limits.js';
 
 const API = 'https://api.encar-api.com/api';
 const PHOTO = 'https://ci.encar.com';
 const RATES = 'https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json';
 const DAILY = 95;
+const IP_DAY = 40;       // з однієї адреси на добу: щоб один відвідувач (чи скрипт) не забрав увесь денний ліміт
 const TTL_LIST = 60 * 60 * 6;
 const TTL_CAR = 60 * 60 * 6;
 const TTL_MODELS = 60 * 60 * 24;
@@ -66,7 +68,12 @@ async function load(env, k) {
 const save = (env, k, data) => env.DB.prepare('INSERT INTO korea_cache (k, body, at) VALUES (?1, ?2, ?3) ON CONFLICT(k) DO UPDATE SET body = ?2, at = ?3').bind(k, JSON.stringify(data), Date.now()).run();
 
 /** Один запит до сервісу (з повтором на 503). Повертає { status, data }. */
-async function ask(env, path) {
+async function ask(env, path, who) {
+  // who порожній — добірка дня по cron, її не обмежуємо за адресою
+  if (who) {
+    const full = await env.DB.prepare('SELECT 1 FROM korea_usage WHERE day = ?1 AND n >= ?2').bind(today(), DAILY).first();
+    if (full || !(await dailyFor(env, 'korea-ip', who, IP_DAY))) return { status: 429 };
+  }
   for (let attempt = 0; attempt < 2; attempt += 1) {
     if (!(await take(env))) return { status: 429 };
     let status = 503;
@@ -83,10 +90,10 @@ async function ask(env, path) {
 }
 
 /** Свіжа копія з бази → запит → стара копія. Порожні списки й помилки не кешуються. */
-async function cached(env, k, ttl, path, shape) {
+async function cached(env, k, ttl, path, shape, who) {
   const hit = await load(env, k);
   if (hit && Date.now() - hit.at < ttl * 1000) return { status: 200, data: hit.data, at: hit.at };
-  const res = await ask(env, path);
+  const res = await ask(env, path, who);
   if (res.status === 200) {
     const data = shape(res.data);
     if (!Array.isArray(data.data) || data.data.length) await save(env, k, data);
@@ -309,6 +316,8 @@ export async function korea(request, env, ctx, headers) {
   // Ліміт запитів малий, тому пускаємо лише запити з нашого сайту
   const allowed = (env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim());
   if (!allowed.includes(request.headers.get('Origin') || '')) return json({ error: 'forbidden' }, 403, headers);
+  const who = clientKey(request);
+  if (!(await burst(env.RL_SEARCH, who))) return json({ error: 'busy', message: 'Забагато запитів одночасно. Спробуйте за хвилину.' }, 429, headers);
   if (!env.ENCAR_API_KEY || !env.DB) return json({ error: 'not_configured' }, 503, headers);
 
   await prepare(env);
@@ -319,7 +328,7 @@ export async function korea(request, env, ctx, headers) {
   if (path === '/korea/car') {
     const id = String(url.searchParams.get('id') || '');
     if (!/^\d{5,12}$/.test(id)) return json({ error: 'invalid' }, 400, headers);
-    const out = await cached(env, `car:${id}`, TTL_CAR, `car?id=${id}`, (c) => ({ car: mapDetail(c, r) }));
+    const out = await cached(env, `car:${id}`, TTL_CAR, `car?id=${id}`, (c) => ({ car: mapDetail(c, r) }), who);
     return out.status === 200 ? json({ data: out.data.car }, 200, headers) : fail(out.status, headers);
   }
 
@@ -327,7 +336,7 @@ export async function korea(request, env, ctx, headers) {
     const make = MAKES.find((m) => m === url.searchParams.get('make'));
     if (!make) return json({ error: 'invalid' }, 400, headers);
     const q = new URLSearchParams({ facets: '1', manufacturer: make });
-    const out = await cached(env, `models:${make}`, TTL_MODELS, `cars?${q}`, (j) => ({ data: (j.models || []).filter((m) => m.modelEn && m.count).map((m) => ({ name: m.modelEn, count: m.count })) }));
+    const out = await cached(env, `models:${make}`, TTL_MODELS, `cars?${q}`, (j) => ({ data: (j.models || []).filter((m) => m.modelEn && m.count).map((m) => ({ name: m.modelEn, count: m.count })) }), who);
     return out.status === 200 ? json(out.data, 200, headers) : fail(out.status, headers);
   }
 
@@ -346,7 +355,7 @@ export async function korea(request, env, ctx, headers) {
   if (!filtered) { const res = await fromPick(); if (res) return res; }
 
   const q = buildQuery(f, page, r);
-  const out = await cached(env, `list:${q}`, TTL_LIST, `cars?${q}`, (j) => ({ data: mapList(j, r), total: j.total || 0, page, hasMore: (page + 1) * PAGE < (j.total || 0) }));
+  const out = await cached(env, `list:${q}`, TTL_LIST, `cars?${q}`, (j) => ({ data: mapList(j, r), total: j.total || 0, page, hasMore: (page + 1) * PAGE < (j.total || 0) }), who);
   if (out.status === 200) return json({ ...out.data, source: 'search', fetchedAt: new Date(out.at).toISOString() }, 200, headers);
   const res = await fromPick({ limited: true });
   if (res) return res;

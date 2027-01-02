@@ -64,7 +64,7 @@ export default function TransitPage() {
   const [panel, setPanel] = useState(false);
   const [open, setOpen] = useState(null);
   const [ask, setAsk] = useState(null);
-  const [flags, setFlags] = useState({ fresh: false, mine: false });
+  const [flags, setFlags] = useState({ mine: false });
 
   const load = useCallback(async () => {
     try {
@@ -79,7 +79,7 @@ export default function TransitPage() {
 
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
-    setFlags({ fresh: p.has('new'), mine: p.has('mine') });
+    setFlags({ mine: p.has('mine') });
     load().then((cars) => { const hit = cars.find((c) => String(c.id) === p.get('id')); if (hit) setOpen(hit); });
     if (getToken()) me().then((r) => setOwn(r.cars.filter((c) => c.status === 'active').map((c) => c.id))).catch(() => {});
   }, [load]);
@@ -87,7 +87,7 @@ export default function TransitPage() {
   const close = useCallback(() => {
     setOpen(null);
     const url = new URL(window.location.href);
-    if (url.searchParams.has('id')) { url.searchParams.delete('id'); url.searchParams.delete('new'); window.history.replaceState(null, '', url.pathname + url.search); }
+    if (url.searchParams.has('id')) { url.searchParams.delete('id'); window.history.replaceState(null, '', url.pathname + url.search); }
   }, []);
 
   const change = async (id, status) => {
@@ -123,7 +123,6 @@ export default function TransitPage() {
               <a className="btn btn-fire" href={`${BASE}/kabinet/?sell=1`}>+ Продати авто</a>
             </div>
 
-            {flags.fresh && <p className="cab-ok">✓ Опубліковано. Ваше авто вже на сайті, менеджер отримав повідомлення.</p>}
             {flags.mine && <p className="cab-ok">Показані лише ваші авто. <a href={`${BASE}/avto-v-dorozi/`}>Показати всі</a></p>}
 
             {state.loading && <div className="empty">Завантажуємо…</div>}

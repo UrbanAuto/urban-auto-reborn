@@ -5,6 +5,24 @@ compatibility_date = "2024-11-01"
 
 [vars]
 ALLOWED_ORIGINS = "https://urbanauto.github.io,https://urban-auto.com.ua,https://www.urban-auto.com.ua"
+# Скільки запитів до Apibara на добу дозволено цьому сайту (тариф 50 000 на місяць, ключ може бути спільним з іншим проєктом)
+APIBARA_DAILY = "1200"
+
+# Обмеження частоти з однієї адреси (у базу нічого не пише; потрібен wrangler 4.36 або новіший)
+[[ratelimits]]
+name = "RL_API"          # будь-які запити каталогу
+namespace_id = "66001"
+simple = { limit = 120, period = 60 }
+
+[[ratelimits]]
+name = "RL_UPSTREAM"     # лише ті, що йдуть у платний сервіс (одне відкриття каталогу — до 10)
+namespace_id = "66002"
+simple = { limit = 100, period = 60 }
+
+[[ratelimits]]
+name = "RL_SEARCH"       # Корея й Китай
+namespace_id = "66003"
+simple = { limit = 60, period = 60 }
 
 # Авто з Кореї: лічильник запитів, кеш і добірка дня (таблиці korea_* у базі статистики сайту)
 # Ключі сервісів: npx wrangler secret put ENCAR_API_KEY (Корея) і XAPI_CHINA_KEY (Китай)

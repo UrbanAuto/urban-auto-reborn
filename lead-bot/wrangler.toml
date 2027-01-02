@@ -9,6 +9,29 @@ ALLOWED_ORIGINS = "https://urbanauto.github.io,https://urban-auto.com.ua,https:/
 TELEGRAM_CHAT_ID = "-5599343646"
 # Година щоденного звіту аналітики (за Києвом). Звіт іде особисто власнику, не в групу
 REPORT_HOUR = "9"
+# Дата закінчення домену (щогодинна перевірка нагадає за 30 днів). Після продовження в nic.ua оновіть
+DOMAIN_EXPIRES = "2027-02-24"
+
+# Обмеження частоти з однієї адреси (у базу нічого не пише; потрібен wrangler 4.36 або новіший)
+[[ratelimits]]
+name = "RL_LEAD"        # заявки з однієї адреси
+namespace_id = "66011"
+simple = { limit = 6, period = 60 }
+
+[[ratelimits]]
+name = "RL_LEAD_ALL"    # усі заявки разом
+namespace_id = "66012"
+simple = { limit = 30, period = 60 }
+
+[[ratelimits]]
+name = "RL_TRACK"       # статистика переглядів
+namespace_id = "66013"
+simple = { limit = 120, period = 60 }
+
+[[ratelimits]]
+name = "RL_CAB"         # кабінет і «Авто в дорозі»
+namespace_id = "66014"
+simple = { limit = 120, period = 60 }
 
 [[d1_databases]]
 binding = "DB"

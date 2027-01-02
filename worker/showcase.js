@@ -52,7 +52,7 @@ export async function showcaseTick(env, { upstream, mapCar }) {
   for (let n = 0; n < STEP && next < TARGETS.length; n += 1) {
     const [make, model] = TARGETS[next];
     const res = await upstream(env, '/vehicles', [['lot_sub_status', 'Ended'], ['make', make.toUpperCase()], ['model', model.toUpperCase()], ['year_from', '2015'], ['per_page', '20']]);
-    if (res.status === 429 || res.status === 401 || res.status === 403) return { state: 'limit', next };
+    if ([401, 402, 403, 429, 504].includes(res.status)) return { state: 'limit', next }; // ліміт чи немає відповіді — спробуємо за годину
     const rows = res.ok ? (await res.json()).data || [] : [];
     const best = rows.filter(confirmed).map((r) => toCard(r, mapCar, make, model)).filter((c) => c.images.length >= 4 && c.bid >= 1500).sort(newest)[0];
     await save(env, `latest:${next}`, { period: p, car: best || null });
@@ -86,7 +86,8 @@ async function soldList(request, env, ctx, { upstream, mapCar, cached }) {
   const query = new URL(request.url).searchParams;
   const params = soldParams(query);
   if (!params) return { status: 400, body: JSON.stringify({ error: 'bad_query', message: 'Оберіть марку.' }) };
-  const cursor = String(query.get('cursor') || '').slice(0, 6000);
+  const asked = String(query.get('cursor') || '');
+  const cursor = /^[\x21-\x7E]{1,6000}$/.test(asked) ? asked : '';
   const key = `sold/${params.map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&')}&c=${encodeURIComponent(cursor)}`;
   return cached(request, ctx, key, TTL_SOLD, async () => {
     const cars = [];
@@ -94,6 +95,7 @@ async function soldList(request, env, ctx, { upstream, mapCar, cached }) {
     // на сторінці бувають непідтверджені продажі, тому за потреби беремо ще одну
     for (let page = 0; page < 2 && cars.length < 6; page += 1) {
       const res = await upstream(env, '/vehicles', next ? [...params, ['cursor', next]] : params);
+      if (!res.ok && page) break; // друга сторінка не вдалася — віддаємо вже знайдене
       if (res.status === 429) return { status: 429, body: JSON.stringify({ error: 'rate_limited', message: 'Забагато запитів, спробуйте пізніше.' }) };
       if (!res.ok) return { status: 502, body: JSON.stringify({ error: 'upstream', message: 'Сервіс тимчасово недоступний.' }) };
       const j = await res.json();
