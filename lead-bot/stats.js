@@ -44,7 +44,7 @@ export async function saveVisit(env, ua, b) {
 }
 
 const PAGES = {
-  '/': 'Головна', '/catalog/': 'Каталог', '/sold/': 'Продані лоти', '/tehnika/': 'Техніка', '/marky/': 'Марки', '/company/': 'Про компанію (EN)',
+  '/': 'Головна', '/catalog/': 'Каталог', '/sold/': 'Продані лоти', '/tehnika/': 'Техніка', '/marky/': 'Марки', '/company/': 'Про компанію (EN)', '/zibraty-avto/': 'Зберіть авто мрії',
   '/avto-z-ssha/': 'Авто зі США', '/avto-po-mistsiu/': 'По місцю та в дорозі', '/vartist-pryhonu/': 'Вартість пригону', '/avto-z-yevropy/': 'Авто з Європи',
   '/avto-z-aukcionu/': 'Авто з аукціону', '/elektromobili-ta-hibrydy/': 'Електро та гібриди', '/remont-avto-z-ssha/': 'Ремонт',
 };

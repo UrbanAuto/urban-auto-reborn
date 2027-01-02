@@ -1,5 +1,6 @@
 // Cloudflare Worker: приймає заявки з форми сайту й надсилає їх у Telegram-групу через бота.
 //   POST /lead   JSON → повідомлення в групу
+//   POST /config «Зберіть авто мрії» → лише власнику в особисті (dream.js)
 //   POST /track  подія перегляду сторінки → D1 (аналітика, див. stats.js)
 //   щогодини cron: о REPORT_HOUR (Київ) надсилає звіт за вчора ОСОБИСТО власнику (не в групу);
 //   власник підключається одноразовим посиланням t.me/<бот>?start=zvit_<код> (код лежить у D1, meta.pair_code)
@@ -17,6 +18,7 @@ import { saveVisit, report, kyiv, dayBefore } from './stats.js';
 import { adminLink, cabinet, cabinetCleanup, isCabinet, linkChannel, pendingCount } from './cabinet.js';
 import { botToken, getMeta, reportChat, sendLead, setMeta, tg } from './telegram.js';
 import { healthCheck, healthLine } from './health.js';
+import { dreamConfig } from './dream.js';
 import { burst, clientKey, dailyFor, sweepUsage } from '../lib/limits.js';
 
 const LEADS_DAY = 20; // заявок на добу з однієї адреси
@@ -196,6 +198,8 @@ export default {
       const sent = await sendLead(env, `🔔 <b>Клієнт натиснув на сайті:</b> ${intent}${lotLines}${extraLines ? `\n\n${extraLines}` : ''}\n\n👤 Ім’я: <b>${esc(name)}</b>\n📱 Телефон: <b>${esc(phone)}</b>\n📍 Розділ: ${esc(clip(b.source, 40) || 'сайт')}\n\n<i>Сайт Urban Auto · ${time}</i>`);
       return sent ? json({ ok: true }, 200, c.headers) : json({ error: 'telegram_failed' }, 502, c.headers);
     }
+    // «Зберіть авто мрії»: запит на пошук — лише власнику в особисті (dream.js)
+    if (req.method === 'POST' && url.pathname === '/config') return dreamConfig(req, env, { cors: c, limited: tooMany, tooMany: TOO_MANY });
     if (req.method !== 'POST' || url.pathname !== '/lead') return json({ error: 'not_found' }, 404, c.headers);
     if (!c.ok) return json({ error: 'forbidden' }, 403, c.headers);
     if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return json({ error: 'not_configured' }, 500, c.headers);

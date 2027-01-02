@@ -38,10 +38,12 @@ export async function ownerChats(env) {
   return [...new Set(list.filter(Boolean).map(String))];
 }
 
-/** Повідомлення власнику. Повертає відповідь Telegram або null, якщо власника ще не підключено. */
-export async function toOwner(env, method, body) {
+/** Повідомлення власнику. Повертає відповідь Telegram або null, якщо власника ще не підключено.
+ *  privateOnly — лише особистий чат (id без мінуса): ні група, ні прив’язаний канал. */
+export async function toOwner(env, method, body, { privateOnly = false } = {}) {
   let res = null;
   for (const chat of await ownerChats(env)) {
+    if (privateOnly && !/^\d+$/.test(chat)) continue;
     res = await tg(env, method, { ...body, chat_id: chat }).catch(() => null);
     if (res?.ok) return res;
   }
