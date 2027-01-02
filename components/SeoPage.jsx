@@ -43,7 +43,7 @@ export default function SeoPage({ slug }) {
           </details>
           <section>
             <h2>Читайте також</h2>
-            <ul className="seo-links">{SEO_PAGES.filter((x) => x.slug !== p.slug).map((x) => <li key={x.slug}><a href={`${BASE}/${x.slug}/`}>{x.nav}</a></li>)}</ul>
+            <ul className="seo-links">{SEO_PAGES.filter((x) => x.slug !== p.slug).map((x) => <li key={x.slug}><a href={`${BASE}/${x.slug}/`}>{x.nav}</a></li>)}{p.also?.map(([path, name]) => <li key={path}><a href={`${BASE}${path}`}>{name}</a></li>)}</ul>
           </section>
         </article>
         {p.calc && <Calculator />}
