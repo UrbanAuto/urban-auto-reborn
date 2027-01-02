@@ -13,6 +13,7 @@ export default function sitemap() {
     { url: url('/avto-z-korei/'), changeFrequency: 'daily', priority: 0.8 },
     { url: url('/avto-z-kytaiu/'), changeFrequency: 'daily', priority: 0.8 },
     { url: url('/avto-v-dorozi/'), changeFrequency: 'daily', priority: 0.8 },
+    { url: url('/zibraty-avto/'), changeFrequency: 'monthly', priority: 0.6 },
     { url: url('/sold/'), changeFrequency: 'monthly', priority: 0.5 },
     { url: url('/company/'), changeFrequency: 'monthly', priority: 0.5 },
     { url: url('/pro-kompaniiu/'), changeFrequency: 'monthly', priority: 0.6 },

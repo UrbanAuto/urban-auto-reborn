@@ -1,0 +1,113 @@
+/* «Зберіть авто мрії». Власний файл стилів; кольори й кнопки — з app/globals.css. */
+.root { padding: 100px 0 56px; }
+.head { margin-bottom: 18px; }
+.head h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(28px, 4vw, 46px); line-height: 1.1; letter-spacing: -.02em; }
+.head p { color: var(--muted); margin-top: 4px; }
+.layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+
+/* Авто: завжди перед очима */
+.stage {
+  position: sticky; top: 84px; margin: 0; padding: 36px 18px 12px; border-radius: 26px; border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+  background: radial-gradient(circle at 78% 8%, rgba(204, 82, 82, .16), transparent 55%), linear-gradient(175deg, #fff 30%, #e1e4ea 100%);
+}
+.stage figcaption { margin-top: 10px; text-align: center; font-size: 12px; color: var(--muted); }
+.car { width: 100%; height: auto; max-height: 52vh; margin-inline: auto; overflow: visible; }
+.paint { transition: fill .3s; }
+.spin { animation: spin .5s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes spin { from { opacity: 0; transform: rotate(-60deg); } }
+
+/* Кроки */
+.panel { min-width: 0; padding: 14px 22px 26px; background: var(--card); border: 1px solid var(--line); border-radius: 26px; box-shadow: var(--shadow); }
+.panel h2 { font-family: var(--font-display); font-size: 23px; line-height: 1.2; margin: 6px 0 16px; outline: none; }
+.top { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 14px; font-weight: 700; }
+.back { min-height: 44px; min-width: 80px; text-align: left; background: none; border: 0; cursor: pointer; font-weight: 700; }
+.back:disabled { visibility: hidden; }
+.dots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.dots button { height: 28px; background: none; border: 0; cursor: pointer; position: relative; }
+.dots button::before { content: ''; position: absolute; left: 0; right: 0; top: 12px; height: 4px; border-radius: 4px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+.dots button.on::before { background: var(--red); box-shadow: none; }
+
+.group { margin-bottom: 20px; }
+.group h3 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip, .tile, .swatch { font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.chip { min-height: 44px; padding: 6px 15px; border-radius: 12px; border: 1.5px solid var(--line-strong); background: #fff; font-size: 15px; }
+.chip[aria-pressed='true'], .tile[aria-pressed='true'] { border-color: var(--red); background: rgba(180, 72, 72, .09); box-shadow: inset 0 0 0 1px var(--red); color: #8e2f2f; }
+
+.tiles, .wheels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.wheels { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tile { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 88px; padding: 10px 4px; border-radius: 16px; border: 1.5px solid var(--line-strong); background: #fff; font-size: 13px; line-height: 1.25; text-align: center; }
+.mini { width: 100%; max-width: 112px; height: auto; color: var(--graphite-2); }
+.question { display: grid; place-items: center; height: 40px; font-size: 26px; line-height: 1; color: var(--soft); }
+.wheels .tile { padding-inline: 1px; font-size: 12px; }
+.wheelIcon { width: 44px; height: 44px; }
+
+.swatches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px 6px; }
+.swatch { display: grid; justify-items: center; align-content: start; gap: 5px; background: none; border: 0; font-size: 11px; line-height: 1.2; }
+.swatch i { display: block; width: 100%; max-width: 58px; aspect-ratio: 1; min-height: 44px; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .22), inset 0 10px 18px rgba(255, 255, 255, .14); }
+.swatch[aria-pressed='true'] i { outline: 3px solid var(--red); outline-offset: 2px; }
+.swatch[aria-pressed='true'] span { color: #8e2f2f; font-weight: 800; }
+.anyColor { background: linear-gradient(135deg, #fff 0 48%, var(--red) 48% 52%, #fff 52%); }
+
+.field { display: block; width: 100%; min-height: 48px; margin-top: 8px; padding: 11px 14px; font-size: 16px; border-radius: 12px; border: 1.5px solid var(--line-strong); background: #fff; }
+.group h3 + .field { margin-top: 0; }
+select.field { appearance: none; -webkit-appearance: none; padding-right: 40px; background-image: linear-gradient(45deg, transparent 50%, #7d8393 50%), linear-gradient(135deg, #7d8393 50%, transparent 50%); background-position: calc(100% - 20px) 55%, calc(100% - 14px) 55%; background-size: 6px 6px; background-repeat: no-repeat; }
+textarea.field { resize: vertical; min-height: 92px; }
+.field:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 4px rgba(180, 72, 72, .16); }
+.field[aria-invalid='true'] { border-color: var(--red); }
+.chip:focus-visible, .tile:focus-visible, .swatch:focus-visible, .back:focus-visible, .dots button:focus-visible { outline: 3px solid rgba(180, 72, 72, .6); outline-offset: 2px; }
+.error { color: #9b2c2c; font-size: 14px; font-weight: 600; margin-top: 6px; }
+.trap { position: absolute; left: -9999px; opacity: 0; }
+.consent { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1.5px solid var(--line-strong); border-radius: 14px; cursor: pointer; font-size: 14px; font-weight: 600; line-height: 1.4; }
+.consent input { width: 22px; height: 22px; flex: none; accent-color: var(--red); }
+.fine { margin-top: 12px; color: var(--muted); font-size: 13px; }
+
+.summary { margin-bottom: 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-2); padding: 2px 14px; }
+.summary div { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-content: center; min-height: 52px; padding-block: 6px; border-bottom: 1px solid var(--line); font-size: 14px; line-height: 1.35; }
+.summary div:last-child { border-bottom: 0; }
+.summary dt { grid-column: 1; color: var(--muted); font-size: 12px; }
+.summary dd { grid-column: 1; margin: 0; font-weight: 700; overflow-wrap: break-word; min-width: 0; }
+.summary button { grid-column: 2; grid-row: 1 / span 2; min-height: 44px; padding-left: 8px; background: none; border: 0; cursor: pointer; color: var(--red); font-weight: 700; font-size: 13px; }
+.empty { margin-bottom: 22px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); color: var(--muted); font-size: 14px; }
+
+.failed { margin-top: 16px; padding: 16px; border-radius: 16px; border: 1.5px solid var(--red); background: rgba(180, 72, 72, .08); }
+.failed b { font-size: 17px; }
+.failed p { margin: 4px 0 12px; font-size: 14px; }
+.contacts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.contacts :global(.btn) { flex: 1 1 140px; padding: 12px 16px; }
+.done h2 { margin-top: 12px; }
+.done > p { margin-bottom: 16px; }
+
+/* Нижня смуга: коротко про вибране й одна кнопка */
+.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 85; padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, .95); backdrop-filter: blur(12px); border-top: 1px solid var(--line); box-shadow: 0 -10px 30px -18px rgba(21, 34, 64, .35); }
+.barIn { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: min(1200px, 100% - 32px); margin-inline: auto; }
+.barIn p { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-weight: 800; font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
+.barIn :global(.btn) { flex: none; min-width: 150px; min-height: 48px; }
+.barIn :global(.btn:disabled) { opacity: .7; cursor: wait; }
+
+:global(body):has(.withBar) :global(.footer) { padding-bottom: 112px; }
+:global(body):has(.withBar) :global(.fc) { bottom: 86px; }
+
+@media (max-width: 900px) {
+  /* на телефоні шапка одразу низька: авто під нею завжди видно повністю */
+  :global(body):has(.root) :global(.header) { padding: 8px 0; background: rgba(245, 245, 247, .94); backdrop-filter: blur(14px); border-bottom-color: var(--line); }
+  :global(body):has(.root) :global(.header .logo) { width: 44px; height: 44px; }
+  .root { padding: 72px 0 32px; }
+  .head { margin-bottom: 10px; }
+  .head p { font-size: 14px; }
+  .layout { display: block; }
+  .stage { top: 61px; z-index: 20; margin: 0 -20px 12px; padding: 12px 16px 5px; border-width: 0 0 1px; border-radius: 0 0 22px 22px; }
+  .stage figcaption { margin-top: 2px; font-size: 11px; }
+  .car { max-height: 22vh; max-height: 22svh; }
+  .panel { padding: 8px 14px 18px; border-radius: 22px; }
+  .barIn :global(.btn) { min-width: 118px; padding-inline: 18px; }
+  /* кнопка зв’язку перекривала б варіанти: на телефоні зв’язок лишається в меню */
+  :global(body):has(.withBar) :global(.fc) { display: none; }
+}
+@media (max-width: 380px) { .swatch span { font-size: 10px; } .panel { padding-inline: 10px; } }
+/* Коли відкрита клавіатура, авто не займає місце над полем */
+@media (max-width: 900px) and (pointer: coarse) {
+  .layout:has(input[type='text']:focus, input[type='tel']:focus, textarea:focus) .stage { position: static; }
+}
+@media (max-height: 520px) { .stage { position: static; } }
+@media (prefers-reduced-motion: reduce) { .paint { transition: none; } }
