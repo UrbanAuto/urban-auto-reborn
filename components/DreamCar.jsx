@@ -11,6 +11,7 @@ import { contactLink, viberLink, whatsappLink } from '@/lib/contact';
 import { trackLead } from '@/lib/analytics';
 import { normPhone } from '@/lib/carForm';
 import { BODIES, BUDGETS, COLORS, DRIVES, EMPTY_CAR, EXTRAS, FUELS, GEARS, INTERIORS, KM_TO, MAKES, METHODS, POPULAR, SOURCES, WHEELS, YEARS_FROM, km, summaryRows } from '@/lib/dreamCar';
+import { findPhoto, modelsWithPhoto } from '@/lib/dreamPhotos';
 import s from './DreamCar.module.css';
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '';
@@ -252,6 +253,10 @@ function Configurator() {
   const sending = status === 'sending';
   const loose = !done && TYPING.includes(step);
   const title = headline(car);
+  const models = [...new Set([...(brand?.models || []).map((m) => m.name.replace(`${brand.name} `, '')), ...modelsWithPhoto(car.make)])];
+  const photo = findPhoto(car.make, car.model);
+  // На кроках «Тип кузова» та «Колір і диски» лишається малюнок: там вибір видно саме на ньому
+  const showPhoto = Boolean(photo) && (done || (step !== 0 && step !== 2));
 
   return (
     <section className={`${s.root} ${done ? '' : s.withBar}`}>
@@ -262,8 +267,20 @@ function Configurator() {
         </div>
         <div className={s.layout}>
           <figure className={`${s.stage} ${loose ? s.loose : ''}`} ref={stage}>
-            <DreamDrawing body={car.body} paint={color} wheels={car.wheels || WHEELS[0]} interior={SEAT[car.interior]} label={`Схема авто: ${title}. Диски: ${car.wheels || 'не важливо'}.`} />
-            <figcaption>Схематичний малюнок, не фото конкретного авто</figcaption>
+            {showPhoto ? (
+              <>
+                <img className={s.photo} src={`${BASE}${photo.src}`} alt={`${photo.make} ${photo.model}`} />
+                <figcaption>
+                  Фото для прикладу: колір і комплектація можуть відрізнятися
+                  <small><a href={photo.page} {...EXT}>Фото: {photo.author}</a>, <a href={photo.licenseUrl} {...EXT}>{photo.license}</a></small>
+                </figcaption>
+              </>
+            ) : (
+              <>
+                <DreamDrawing body={car.body} paint={color} wheels={car.wheels || WHEELS[0]} interior={SEAT[car.interior]} label={`Схема авто: ${title}. Диски: ${car.wheels || 'не важливо'}.`} />
+                <figcaption>Схематичний малюнок, не фото конкретного авто</figcaption>
+              </>
+            )}
           </figure>
 
           <div className={s.panel} ref={panel}>
@@ -321,9 +338,9 @@ function Configurator() {
                     </div>
                     <div className={s.group}>
                       <h3><label htmlFor="dream-model">Модель</label></h3>
-                      {brand?.models?.length > 0 && (
+                      {models.length > 0 && (
                         <div className={s.chips}>
-                          {brand.models.map((m) => { const name = m.name.replace(`${brand.name} `, ''); return <Chip key={m.slug} on={car.model === name} onClick={() => set('model')(car.model === name ? '' : name)}>{name}</Chip>; })}
+                          {models.map((name) => <Chip key={name} on={car.model === name} onClick={() => set('model')(car.model === name ? '' : name)}>{name}</Chip>)}
                         </div>
                       )}
                       <input id="dream-model" className={s.field} type="text" placeholder="Напишіть модель або пропустіть" maxLength={60} value={car.model} onChange={(e) => set('model')(e.target.value)} />
