@@ -18,6 +18,7 @@ export default function sitemap() {
     { url: url('/pro-kompaniiu/'), changeFrequency: 'monthly', priority: 0.6 },
     { url: url('/tehnika/'), changeFrequency: 'weekly', priority: 0.8 },
     ...TECH_PAGES.map((p) => ({ url: url(`/tehnika/${p.slug}/`), changeFrequency: 'daily', priority: 0.7 })),
+    { url: url('/en/jet-skis/'), changeFrequency: 'daily', priority: 0.7 },
     { url: url('/marky/'), changeFrequency: 'weekly', priority: 0.7 },
     ...BRANDS.flatMap((b) => [
       { url: url(`/marky/${b.slug}/`), changeFrequency: 'daily', priority: 0.7 },

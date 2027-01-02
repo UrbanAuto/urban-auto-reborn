@@ -27,6 +27,7 @@ export default function TechPage({ slug }) {
         <div className="container seo-page tech-page">
           <nav className="crumbs" aria-label="Навігація"><a href={`${BASE}/`}>Головна</a> / {p ? <><a href={`${BASE}/tehnika/`}>Спецтехніка</a> / <span>{p.nav}</span></> : <span>Спецтехніка</span>}</nav>
           <h1 className="h2">{p ? p.h1 : 'Спецтехніка з аукціонів США під замовлення'}</h1>
+          {p?.en && <p className="lang-switch"><b>Українська</b> / <a href={`${BASE}${p.en}`} hrefLang="en" lang="en">English</a></p>}
           <p className="lead">{p ? p.intro : 'Не лише легкові авто: сільгосптехніка, будівельна техніка, вантажівки, а також мотоцикли, човни та автобудинки. Оберіть категорію, щоб побачити актуальні лоти.'}</p>
           {p ? <TechSearch key={p.slug} page={p} /> : <TechCards />}
           <TechRequest category={p ? p.nav : 'Спецтехніка'} title={p?.requestTitle} placeholder={p?.requestPlaceholder} />

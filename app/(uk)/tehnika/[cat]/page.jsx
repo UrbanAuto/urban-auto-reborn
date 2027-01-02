@@ -11,7 +11,7 @@ export async function generateMetadata({ params }) {
   const p = find((await params).cat);
   const path = `/tehnika/${p.slug}/`;
   return {
-    title: p.title, description: p.description, alternates: { canonical: path },
+    title: p.title, description: p.description, alternates: { canonical: path, ...(p.en ? { languages: { uk: path, en: p.en } } : {}) },
     openGraph: { type: 'website', locale: 'uk_UA', siteName: 'Urban Auto', title: p.title, description: p.description, url: path, images: ['/img/og.png'] },
   };
 }
