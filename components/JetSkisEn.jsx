@@ -33,13 +33,14 @@ const BLOCKS = [
     'A jet ski imported into the EU needs CE marking, even if it is used. Models built for the US market may not have it.',
     'Without CE marking the craft has to go through a separate conformity assessment, which takes extra time and money.',
     'That is why we check the builder’s plate before you bid, not after.',
-    'If you import the jet ski into the EU yourself, CE compliance and local taxes are your responsibility.',
+    'If CE marking is missing, we tell you what the assessment involves before you decide.',
   ] },
   { h: 'How it works', list: [
     'You tell us the model, budget and delivery country.',
     'We check the lot and estimate the full cost: auction price and fees, US transport, ocean shipping, taxes and repairs if needed.',
     'You approve the maximum bid. We do not go above it.',
     'We pay for the lot, prepare the title and export documents and arrange shipping.',
+    'We handle customs clearance and tax paperwork in the delivery country. The taxes are paid by you, and you approve the estimate before the bid.',
   ] },
   { h: 'When to order', p: ['If you want to ride this summer, start looking in winter. Finding a lot, bidding, shipping and paperwork all take time. We give you the timing for a specific lot before you bid.'] },
 ];
@@ -47,6 +48,7 @@ const FAQ = [
   ['Which countries do you deliver to?', 'Ukraine and European countries, including Poland and the Czech Republic. Tell us your country and we will work out the route and costs for it.'],
   ['How much does it cost in total?', 'It depends on the lot, the route and the taxes in your country. Send us the lot number and we will estimate the total before the auction.'],
   ['Who do I pay?', 'Clients in the EU can pay to the US account of URBAN AUTO LLC, a Florida company. Invoices come only from info@urban-auto.com.ua.'],
+  ['Who handles customs and taxes?', 'We handle the paperwork and customs clearance. The taxes are your cost and are included in the estimate you approve before the auction.'],
   ['Is a flooded jet ski worth buying?', 'Only if the price leaves room for engine and electrical repairs. If a working one costs slightly more, we recommend the working one.'],
 ];
 
