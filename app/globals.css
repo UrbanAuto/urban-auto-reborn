@@ -868,3 +868,10 @@ details.more > .faq { display: grid; grid-template-columns: 1fr; gap: 10px; marg
 .price b.nobid, .m-price b.nobid { font-size: 15px; font-weight: 700; color: var(--muted); }
 
 .since { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
+
+/* Телефон: шапка суцільна й продовжується вгору, щоб над нею (під годинником та адресою в Safari) не було видно сторінку */
+@media (max-width: 760px) {
+  .header, .header.scrolled { background-color: #f5f5f7; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .header::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 160px; background: #f5f5f7; }
+  .progress { display: none; }
+}
