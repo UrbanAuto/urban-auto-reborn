@@ -258,7 +258,7 @@ function Configurator() {
       <div className="container">
         <div className={s.head}>
           <h1>Зберіть авто мрії</h1>
-          <p>Оберіть бажане авто, а менеджер підбере варіанти. Потрібні лише ім’я й телефон.</p>
+          <p>Опишіть авто, а менеджер скаже, що реально підібрати. Потрібні лише ім’я й телефон.</p>
         </div>
         <div className={s.layout}>
           <figure className={`${s.stage} ${loose ? s.loose : ''}`} ref={stage}>
@@ -270,7 +270,7 @@ function Configurator() {
             {done ? (
               <div className={s.done} role="status">
                 <h2 ref={heading} tabIndex={-1}>Дякуємо, {who.name.trim()}!</h2>
-                <p>Заявку отримано. {ANSWER[who.method]} на номер {normPhone(who.phone)}. Це заявка на підбір, а не замовлення.</p>
+                <p>Заявку отримано. {ANSWER[who.method]} на номер {normPhone(who.phone)} у робочий час ({SITE.hours.split(',')[0]}). Це заявка на підбір, а не замовлення.</p>
                 <WriteNow car={car} method={who.method} />
                 <h3>Ваш вибір</h3>
                 <Summary car={car} all />
@@ -401,10 +401,10 @@ function Configurator() {
                     <input className={s.trap} name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={who.website} onChange={person('website')} />
                     <label className={s.consent}>
                       <input id="dream-consent" type="checkbox" checked={who.consent} onChange={person('consent')} aria-invalid={!!errors.consent} aria-describedby={errors.consent ? 'dream-consent-error' : undefined} />
-                      <span>Погоджуюсь на обробку мого імені й телефону, щоб менеджер зв’язався зі мною щодо цієї заявки</span>
+                      <span>Погоджуюсь на обробку мого імені, телефону й побажань із заявки, щоб менеджер зв’язався зі мною щодо неї</span>
                     </label>
                     {errors.consent && <p className={s.error} id="dream-consent-error" role="alert">{errors.consent}</p>}
-                    <p className={s.fine}>Це заявка на підбір, а не замовлення. Менеджер зв’яжеться з вами.</p>
+                    <p className={s.fine}>Це заявка на підбір, а не замовлення. Колір, диски й опції — побажання: що з цього реально знайти, скаже менеджер.</p>
                     {(status === 'failed' || (sending && problem !== null)) && ( // під час повторної спроби блок лишається, щоб сторінка не стрибала
                       <div className={s.failed} id="dream-failed" role="alert">
                         <b>Не вдалося надіслати заявку</b>
@@ -415,7 +415,7 @@ function Configurator() {
                     <div className={s.optional}>
                       <p className={s.optionalTitle}>Необов’язково</p>
                       <Pick title="Звідки приганяти" options={SOURCES} value={car.country} onPick={set('country')} any="Порадьте" />
-                      <Pick title="Ваш бюджет" options={BUDGETS} value={car.budget} onPick={set('budget')} any="Поки не знаю" />
+                      <Pick title="Орієнтовний бюджет на все" options={BUDGETS} value={car.budget} onPick={set('budget')} any="Поки не знаю" />
                     </div>
                     <details className={s.review}>
                       <summary>Ваш вибір: переглянути</summary>
