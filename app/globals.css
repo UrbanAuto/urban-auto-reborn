@@ -104,12 +104,11 @@ h2 .grad { background: none; color: inherit; -webkit-text-fill-color: currentCol
 .header.scrolled .logo { height: 44px; width: 44px; }
 .brand-text { position: relative; display: inline-flex; flex-direction: column; line-height: 1; font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: .04em; font-size: 17px; color: var(--text); }
 .brand-text::after { content: ''; margin-top: 5px; width: 100%; height: 2px; background: var(--red); opacity: .9; }
-.nav { display: flex; gap: 13px; }
+.nav { display: flex; gap: 2px; padding: 5px; background: #fff; border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 8px 22px -12px rgba(0,0,0,.25); }
 .header .brand { flex: none; white-space: nowrap; }
-.nav a { font-size: 14px; font-weight: 600; color: var(--muted); position: relative; padding: 6px 0; transition: color .3s; white-space: nowrap; }
-.nav a::after { content: ''; position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--red); transition: width .35s; }
-.nav a:hover { color: var(--text); }
-.nav a:hover::after { width: 100%; }
+.nav a { font-size: 13px; font-weight: 600; color: var(--text); padding: 8px 9px; border-radius: 999px; white-space: nowrap; transition: background .25s, color .25s; }
+.nav a:hover { background: #f3f3f6; }
+.nav a.on, .nav a.on:hover { background: var(--fire-soft); color: #9b3232; }
 .burger { display: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line-strong); background: #fff; cursor: pointer; position: relative; }
 .burger span { position: absolute; left: 12px; right: 12px; height: 2px; background: var(--text); transition: transform .35s, opacity .35s; }
 .burger span:nth-child(1) { top: 15px; } .burger span:nth-child(2) { top: 21px; } .burger span:nth-child(3) { top: 27px; }
@@ -118,25 +117,28 @@ h2 .grad { background: none; color: inherit; -webkit-text-fill-color: currentCol
 .burger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
 .mobile-menu {
   position: fixed; inset: 0; z-index: 90; background: #f5f5f7;
-  display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 96px 24px 32px; overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 12px; padding: 92px 16px 24px; overflow-y: auto; overscroll-behavior: contain;
   opacity: 0; transform: translateY(-12px); visibility: hidden; pointer-events: none;
   transition: opacity .22s ease, transform .22s ease, visibility 0s linear .22s;
 }
 .mobile-menu.open { opacity: 1; transform: none; visibility: visible; pointer-events: auto; transition: opacity .22s ease, transform .22s ease; }
-.mobile-menu a.m-link { font-family: var(--font-display); font-weight: 700; font-size: 24px; padding: 9px 0; border-bottom: 1px solid var(--line); }
-.mobile-menu .btn { margin-top: 22px; }
-.mobile-menu .m-cta { flex-direction: column; gap: 2px; white-space: normal; text-align: center; padding: 16px 24px; line-height: 1.25; }
+.mobile-menu > * { flex-shrink: 0; width: 100%; max-width: 520px; margin-inline: auto; }
+.m-title { margin: 0 4px 6px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.m-group { background: #fff; border-radius: 16px; padding: 0 14px; }
+.m-group a { display: flex; align-items: center; gap: 12px; padding: 13px 0; font-size: 16px; font-weight: 700; border-bottom: 1px solid var(--line); }
+.m-group a:last-child { border-bottom: 0; }
+.m-group:not(.two) a::after { content: '›'; margin-left: auto; font-size: 19px; color: var(--muted); }
+.m-group.two { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; padding-block: 3px; }
+.m-group.two a { border: 0; gap: 9px; font-size: 14px; }
+.m-group svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--red); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.m-group a.on { color: #9b3232; }
+.mobile-menu .m-cta { margin-top: auto; flex-direction: column; gap: 2px; white-space: normal; text-align: center; padding: 14px 24px; line-height: 1.25; }
 .mobile-menu .m-cta small { font-size: 15px; font-weight: 600; opacity: .92; }
-/* Низький екран (браузери з нижньою панеллю): меню не вилазить угору під логотип. Центруємо через auto-відступи, щоб верх завжди було видно */
-.mobile-menu { justify-content: flex-start; }
-.mobile-menu > * { flex-shrink: 0; }
-.mobile-menu > :first-child { margin-top: auto; }
-.mobile-menu > :last-child { margin-bottom: auto; }
 body:has(.mobile-menu.open) .header { background: #f5f5f7; backdrop-filter: none; }
 @media (max-height: 760px) {
-  .mobile-menu { padding-top: 88px; }
-  .mobile-menu a.m-link { font-size: 20px; padding: 7px 0; }
-  .mobile-menu .btn { margin-top: 14px; }
+  .mobile-menu { padding-top: 78px; gap: 8px; }
+  .m-group a { padding: 9px 0; font-size: 15px; }
+  .mobile-menu .m-cta { padding: 10px 24px; }
 }
 .progress { position: fixed; top: 0; left: 0; height: 3px; width: 100%; background: var(--fire); transform-origin: 0 50%; transform: scaleX(0); z-index: 200; }
 
@@ -493,9 +495,6 @@ a.c-card:hover { border-color: rgba(180,72,72,.5); transform: translateY(-4px); 
 
 /* Каталог-сторінка */
 .page-top { padding-top: 130px; min-height: 100svh; }
-.nav a.nav-cat { color: var(--text); padding: 7px 11px; border-radius: 999px; border: 1px solid rgba(180,72,72,.5); background: var(--fire-soft); }
-.nav a.nav-cat::after { display: none; }
-.nav a.nav-cat:hover { background: var(--fire); color: #fff; border-color: transparent; }
 .searchbar { position: relative; display: flex; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 6px 8px 6px 20px; margin-bottom: 18px; box-shadow: var(--shadow-sm); transition: border-color .3s; }
 .searchbar:focus-within { border-color: rgba(180,72,72,.7); }
 .searchbar .s-ico { font-size: 26px; color: var(--red); margin-right: 12px; line-height: 1; }
@@ -509,13 +508,11 @@ a.c-card:hover { border-color: rgba(180,72,72,.5); transform: translateY(-4px); 
 .live-bar { margin-top: 4px; }
 
 /* Fix: градієнт під прозорою рамкою (пікселі по краях) — для всіх градієнтних елементів */
-.nav a.nav-cat, .nav a.nav-cat:hover, .btn, .btn:hover, .tab, .src-tag, .avatar, .cta {
+.btn, .btn:hover, .tab, .src-tag, .avatar, .cta {
   background-origin: border-box;
   background-repeat: no-repeat;
   background-size: 100% 100%;
 }
-.nav a.nav-cat { background-color: transparent; }
-.nav a.nav-cat:hover { border-color: transparent; }
 
 /* Пошук проданих лотів */
 .vin-form { display: flex; width: 100%; max-width: 560px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line-strong); background: #fff; box-shadow: var(--shadow); }
@@ -875,3 +872,20 @@ details.more > .faq { display: grid; grid-template-columns: 1fr; gap: 10px; marg
   .header::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 160px; background: #f5f5f7; }
   .progress { display: none; }
 }
+
+/* «Кабінет»: рамка зі світлом, що біжить по колу */
+@property --ring { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+.nav a.ring, .nav a.ring:hover, .m-cab.ring {
+  border: 2px solid transparent;
+  background: linear-gradient(#fff, #fff) padding-box,
+    conic-gradient(from var(--ring), rgba(180,72,72,.28) 0deg 200deg, var(--red) 300deg, rgba(180,72,72,.28) 360deg) border-box;
+  animation: ring-spin 2.8s linear infinite;
+}
+.nav a.ring { padding: 6px 12px; margin-left: 4px; color: #9b3232; }
+.nav a.ring.on { background: linear-gradient(var(--fire-soft), var(--fire-soft)) padding-box, linear-gradient(#fff, #fff) padding-box,
+    conic-gradient(from var(--ring), rgba(180,72,72,.28) 0deg 200deg, var(--red) 300deg, rgba(180,72,72,.28) 360deg) border-box; }
+.m-cab { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 13px; border-radius: 16px; font-size: 16px; font-weight: 700; color: #9b3232; }
+.m-cab svg { width: 20px; height: 20px; fill: none; stroke: var(--red); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes ring-spin { to { --ring: 360deg; } }
+@media (max-height: 760px) { .m-cab { padding: 9px; } }
+@media (prefers-reduced-motion: reduce) { .nav a.ring, .m-cab.ring { animation: none; } }
