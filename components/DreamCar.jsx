@@ -87,7 +87,7 @@ function Configurator() {
   const [who, setWho] = useState({ name: '', phone: '', method: METHODS[0], consent: false, website: '' });
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState('idle'); // idle | sending | failed | done
-  const [problem, setProblem] = useState('');
+  const [problem, setProblem] = useState(null); // текст від сервера після невдалої спроби
   const [ready, setReady] = useState(false);
   const stage = useRef(null);
   const panel = useRef(null);
@@ -126,7 +126,10 @@ function Configurator() {
     heading.current?.focus({ preventScroll: true });
   }, [step, status]);
 
-  const go = (n) => { moved.current = true; arrived.current = Date.now(); setStatus('idle'); setStep(n); };
+  const go = (n) => {
+    if (busy.current) return; // поки заявка надсилається, крок не міняємо: відповідь має з’явитися перед людиною
+    moved.current = true; arrived.current = Date.now(); setStatus('idle'); setStep(n);
+  };
   const set = (key) => (value) => { setCar((c) => ({ ...c, [key]: value })); if (status === 'failed') setStatus('idle'); };
   const person = (key) => (e) => {
     const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
@@ -153,6 +156,7 @@ function Configurator() {
       return;
     }
     busy.current = true;
+    if (status !== 'failed') setProblem(null);
     setStatus('sending');
     let ok = false;
     let message = '';
@@ -210,7 +214,7 @@ function Configurator() {
                 <h2 ref={heading} tabIndex={-1}>Дякуємо! Заявку отримано</h2>
                 <p>Менеджер зв’яжеться з вами. Це заявка на підбір, а не замовлення.</p>
                 <Summary car={car} />
-                <div className={s.contacts}>
+                <div className={s.actions}>
                   <button type="button" className="btn btn-fire" onClick={reset}>Зібрати ще одне авто</button>
                   <a className="btn" href={`${BASE}/`}>На головну</a>
                 </div>
@@ -343,7 +347,7 @@ function Configurator() {
                     </label>
                     {errors.consent && <p className={s.error} role="alert">{errors.consent}</p>}
                     <p className={s.fine}>Це заявка на підбір, а не замовлення. Менеджер зв’яжеться з вами.</p>
-                    {status === 'failed' && (
+                    {(status === 'failed' || (status === 'sending' && problem !== null)) && ( // під час повторної спроби блок лишається, щоб сторінка не стрибала
                       <div className={s.failed} id="dream-failed" role="alert">
                         <b>Не вдалося надіслати заявку</b>
                         <p>{problem || 'Зателефонуйте нам або напишіть — ваш вибір лишився на сторінці.'}</p>
