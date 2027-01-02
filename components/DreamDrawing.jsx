@@ -19,17 +19,19 @@ const SHAPES = {
     lines: 'M188 25 V121 M134 25 L129 66 M130 74 C127 92 127 108 132 118 M278 70 C285 90 285 108 278 119',
     head: 'M362 79 C370 81 375 85 376 92 L360 88 Z', tail: 'M44 76 L55 64 L57 88 L42 92 Z', mirror: [268, 65], handles: [[156, 80], [234, 80]], clad: true,
   },
-  'Хетчбек': {
-    body: `M52 126 ${SILL} H356 C366 126 372 118 372 108 C372 96 364 90 352 88 L292 78 L238 40 C228 34 214 32 192 32 H118 C100 32 88 36 80 44 L56 72 C48 78 44 86 44 98 V116 C44 122 48 126 52 126 Z`,
-    glass: ['M72 73 L92 47 C98 40 106 39 118 39 H192 C212 39 224 41 232 46 L276 76 Z'],
-    lines: 'M182 39 V121 M130 39 L126 75 M130 80 C128 94 128 108 132 118 M272 79 C278 94 278 108 274 119',
-    head: 'M356 91 C364 93 370 97 371 104 L354 100 Z', tail: 'M46 82 L58 76 L59 94 L45 97 Z', mirror: [262, 74], handles: [[150, 89], [232, 89]],
+  'Хетчбек': { // короткий, задні двері круто скошені
+    body: `M64 126 ${SILL} H356 C366 126 372 118 372 108 C372 96 364 90 352 88 L292 78 L238 40 C228 34 214 32 192 32 H150 C138 32 130 35 122 41 L72 78 C62 85 58 92 58 102 V117 C58 123 60 126 64 126 Z`,
+    glass: ['M94 73 L126 47 C132 42 140 39 150 39 H192 C212 39 224 41 232 46 L276 76 Z'],
+    solid: 'M148 32 L117 36 L119 42 L123 40 C130 35 138 32 148 32 Z', // спойлер
+    lines: 'M182 39 V121 M132 80 C128 94 128 108 132 118 M272 79 C278 94 278 108 274 119',
+    head: 'M356 91 C364 93 370 97 371 104 L354 100 Z', tail: 'M61 89 L76 80 L77 92 L59 99 Z', mirror: [262, 74], handles: [[150, 89], [232, 89]],
   },
-  'Універсал': {
-    body: `M26 126 ${SILL} H366 C376 126 382 118 382 108 C382 96 374 90 362 88 L292 78 L242 44 C232 38 216 35 196 35 H74 C58 35 48 40 42 50 L24 82 C20 90 20 96 20 104 V116 C20 122 22 126 26 126 Z`,
-    glass: ['M40 74 L52 51 C56 44 64 42 76 42 H196 C214 42 226 44 234 49 L276 76 Z'],
-    lines: 'M188 42 V121 M98 42 V74 M128 80 C126 94 126 108 130 118 M272 79 C278 94 278 108 274 119',
-    head: 'M366 91 C374 93 380 97 381 104 L364 100 Z', tail: 'M27 78 L38 60 L40 78 L24 90 Z', mirror: [262, 74], handles: [[156, 89], [232, 89]],
+  'Універсал': { // довгий, зад майже прямовисний, на даху рейлінги
+    body: `M24 126 ${SILL} H366 C376 126 382 118 382 108 C382 96 374 90 362 88 L292 78 L242 43 C232 36 216 33 196 33 H44 C34 33 29 37 28 46 L21 82 C19 90 18 96 18 104 V116 C18 122 20 126 24 126 Z`,
+    glass: ['M36 74 L40 47 C41 42 44 40 50 40 H96 V74 Z', 'M104 40 H184 V75 H104 Z', 'M192 40 H196 C214 40 226 42 234 47 L276 76 L192 75 Z'],
+    rails: 'M54 26 H204 M66 26 V33 M192 26 V33',
+    lines: 'M188 40 V121 M128 80 C126 94 126 108 130 118 M272 79 C278 94 278 108 274 119',
+    head: 'M366 91 C374 93 380 97 381 104 L364 100 Z', tail: 'M27 60 L34 58 L32 86 L22 88 Z', mirror: [262, 74], handles: [[140, 89], [232, 89]],
   },
   'Купе': {
     body: `M26 126 ${SILL} H366 C376 126 384 120 384 112 C384 102 376 97 362 95 L284 84 L226 56 C212 50 196 48 176 49 C150 51 118 64 86 80 L40 85 C28 88 20 96 20 106 V118 C20 124 22 126 26 126 Z`,
@@ -106,6 +108,7 @@ export default function DreamDrawing({ body, paint, wheels = 'Сріблясті
       <svg viewBox="0 10 400 142" className={s.mini} aria-hidden="true">
         <path d={sh.body} fill="currentColor" />
         {sh.solid && <path d={sh.solid} fill="currentColor" />}
+        {sh.rails && <path d={sh.rails} fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" />}
         {sh.seats && <path d={sh.seats} fill="currentColor" />}
         {sh.glass.map((d) => <path key={d} d={d} fill="#fff" fillOpacity=".85" />)}
         <circle cx="96" cy="124" r="23" fill="currentColor" /><circle cx="96" cy="124" r="10" fill="#fff" />
@@ -136,6 +139,7 @@ export default function DreamDrawing({ body, paint, wheels = 'Сріблясті
       <path d={sh.body} className={s.paint} style={{ fill: paint }} />
       <path d={sh.body} fill={`url(#${uid}shine)`} stroke="#15171d" strokeOpacity=".55" strokeWidth="1.3" strokeLinejoin="round" />
       {sh.solid && <path d={sh.solid} fill="#2b2f3a" />}
+      {sh.rails && <path d={sh.rails} fill="none" stroke="#2b2f3a" strokeWidth="4" strokeLinecap="round" />}
       {sh.seats && <path d={sh.seats} className={s.paint} style={{ fill: interior || '#3a3f4b' }} stroke="#15171d" strokeOpacity=".5" />}
       {sh.glass.map((d) => <path key={d} d={d} fill={`url(#${uid}glass)`} stroke="#15171d" strokeOpacity=".65" strokeWidth="1.2" strokeLinejoin="round" />)}
       <path d={sh.lines} fill="none" stroke="#15171d" strokeOpacity=".3" strokeWidth="1.2" strokeLinecap="round" />

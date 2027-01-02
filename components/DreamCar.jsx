@@ -15,13 +15,19 @@ import s from './DreamCar.module.css';
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '';
 const LEAD_API = (process.env.NEXT_PUBLIC_LEAD_API || '').replace(/\/+$/, '');
-const STEPS = ['Кузов', 'Марка й модель', 'Колір і диски', 'Двигун і пробіг', 'Побажання', 'Заявка'];
+const STEPS = ['Тип кузова', 'Марка й модель', 'Колір і диски', 'Двигун, коробка, рік', 'Салон і опції', 'Ваші контакти'];
 const LAST = STEPS.length - 1;
+const TYPING = [1, 4, LAST]; // кроки з текстовими полями: на телефоні авто там не «прилипає», щоб не накривало кнопки
 const SAVE_KEY = 'ua_dream'; // лише вибір авто, без імені й телефону; живе до закриття вкладки
 const REST = MAKES.filter((m) => !POPULAR.includes(m));
 const OTHER = '__other';
 const ANY_PAINT = '#a7acb5';
 const SEAT = { 'Темний': '#23252c', 'Світлий': '#ded6c6', 'Коричневий': '#8a5a37', 'Червоний': '#9c2b30' };
+const EXT = { target: '_blank', rel: 'noopener noreferrer' };
+const ANSWER = { 'Дзвінок': 'Менеджер зателефонує вам', Telegram: 'Менеджер напише вам у Telegram', Viber: 'Менеджер напише вам у Viber', WhatsApp: 'Менеджер напише вам у WhatsApp' };
+
+/** Текст повідомлення менеджеру з вибраним авто (без імені й телефону). */
+const message = (car, intro) => [intro, ...summaryRows(car).filter(([, , , v]) => v).map(([, , label, v]) => `${label}: ${v}`)].join('\n');
 
 /** Коротко для нижньої смуги: «Білий кросовер · BMW X5». */
 function headline(car) {
@@ -50,8 +56,8 @@ function Pick({ title, options, value, onPick, any = 'Не важливо', labe
   );
 }
 
-function Summary({ car, onEdit }) {
-  const rows = summaryRows(car).filter(([step, , , v]) => v && step < LAST);
+function Summary({ car, onEdit, all }) {
+  const rows = summaryRows(car).filter(([step, , , v]) => v && (all || step < LAST));
   if (!rows.length) return <p className={s.empty}>Авто ще не описане — це нормально: менеджер допоможе з вибором.</p>;
   return (
     <dl className={s.summary}>
@@ -67,17 +73,26 @@ function Summary({ car, onEdit }) {
 }
 
 function Contacts({ car }) {
-  const lines = summaryRows(car).filter(([, , , v]) => v).map(([, , label, v]) => `${label}: ${v}`);
-  const tg = contactLink(['Доброго дня! Шукаю авто (сайт Urban Auto).', ...lines].join('\n'), 'Авто мрії');
-  const ext = { target: '_blank', rel: 'noopener noreferrer' };
+  const text = message(car, 'Доброго дня! Шукаю авто (сайт Urban Auto).');
+  const tg = contactLink(text, 'Авто мрії');
   return (
     <div className={s.contacts}>
       <a className="btn" href={`tel:${SITE.phone}`}>{SITE.phoneLabel}</a>
-      <a className="btn" href={tg.href} {...(tg.external ? ext : {})}>Telegram</a>
+      <a className="btn" href={tg.href} {...(tg.external ? EXT : {})}>Telegram</a>
       <a className="btn" href={viberLink()}>Viber</a>
-      <a className="btn" href={whatsappLink('Доброго дня! Шукаю авто.')} {...ext}>WhatsApp</a>
+      <a className="btn" href={whatsappLink(text)} {...EXT}>WhatsApp</a>
     </div>
   );
+}
+
+/** Головна кнопка після відправки: написати менеджеру тим месенджером, який людина обрала. */
+function WriteNow({ car, method }) {
+  const text = message(car, 'Доброго дня! Заявку на підбір авто щойно надіслано з сайту Urban Auto.');
+  const tg = contactLink(text, 'Авто мрії');
+  const link = method === 'WhatsApp' ? { href: whatsappLink(text), ...EXT }
+    : method === 'Viber' ? { href: viberLink() }
+    : { href: tg.href, ...(tg.external ? EXT : {}) };
+  return <a className={`btn btn-fire ${s.now}`} {...link}>Написати менеджеру зараз</a>;
 }
 
 function Configurator() {
@@ -89,25 +104,51 @@ function Configurator() {
   const [status, setStatus] = useState('idle'); // idle | sending | failed | done
   const [problem, setProblem] = useState(null); // текст від сервера після невдалої спроби
   const [ready, setReady] = useState(false);
+  const [editing, setEditing] = useState(false); // прийшли зі «Змінити»: одна кнопка повертає до контактів
   const stage = useRef(null);
   const panel = useRef(null);
   const heading = useRef(null);
   const moved = useRef(false);
   const busy = useRef(false);
   const arrived = useRef(0); // коли відкрили крок: щоб подвійний дотик по «Далі» не надіслав заявку
+  const leaving = useRef(false); // уже чекаємо на history.back(): другий дотик не має вивести зі сторінки
+
+  /** Показати крок (історію браузера веде той, хто викликає). */
+  const show = (n) => { moved.current = true; arrived.current = Date.now(); setStatus('idle'); setStep(n); };
 
   // Повернення на сторінку (оновлення, «назад» у браузері) не губить вибір
   useEffect(() => {
+    let n = 0;
     try {
       const saved = JSON.parse(sessionStorage.getItem(SAVE_KEY) || 'null');
       if (saved?.car && Array.isArray(saved.car.options)) {
         setCar({ ...EMPTY_CAR, ...saved.car });
         setCustom(!!saved.custom);
-        setStep(Math.min(LAST, Math.max(0, Number(saved.step) || 0)));
+        n = Math.min(LAST, Math.max(0, Number(window.history.state?.dreamStep ?? saved.step) || 0));
+        setStep(n);
       }
     } catch { /* сховище недоступне */ }
+    // наявний стан зберігаємо: там службові дані Next.js
+    window.history.replaceState({ ...window.history.state, dreamStep: n }, '');
     setReady(true);
   }, []);
+
+  // Кнопка «назад» телефона чи браузера — на крок назад усередині конфігуратора
+  useEffect(() => {
+    const restoration = window.history.scrollRestoration;
+    window.history.scrollRestoration = 'manual';
+    const onPop = (e) => {
+      leaving.current = false;
+      const n = e.state?.dreamStep;
+      if (typeof n !== 'number') return;
+      if (busy.current) { if (n !== LAST) window.history.forward(); return; } // поки надсилається, лишаємось тут
+      show(n);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => { window.removeEventListener('popstate', onPop); window.history.scrollRestoration = restoration; };
+  }, []);
+
+  useEffect(() => { if (step === LAST) setEditing(false); }, [step]);
   useEffect(() => {
     if (!ready || status === 'done') return;
     try { sessionStorage.setItem(SAVE_KEY, JSON.stringify({ car, step, custom })); } catch { /* сховище недоступне */ }
@@ -117,7 +158,8 @@ function Configurator() {
   useEffect(() => {
     if (!moved.current) return;
     moved.current = false;
-    const top = window.innerWidth <= 900 ? 61 + (stage.current?.offsetHeight || 0) + 8 : 90;
+    const stuck = stage.current && getComputedStyle(stage.current).position === 'sticky';
+    const top = window.innerWidth > 900 ? 90 : stuck ? 61 + stage.current.offsetHeight + 8 : 70;
     const y = Math.max(0, panel.current.getBoundingClientRect().top + window.scrollY - top);
     if (window.scrollY > y) {
       if (window.__lenis) window.__lenis.scrollTo(y, { immediate: true });
@@ -127,9 +169,18 @@ function Configurator() {
   }, [step, status]);
 
   const go = (n) => {
-    if (busy.current) return; // поки заявка надсилається, крок не міняємо: відповідь має з’явитися перед людиною
-    moved.current = true; arrived.current = Date.now(); setStatus('idle'); setStep(n);
+    if (busy.current || n === step) return; // поки заявка надсилається, крок не міняємо: відповідь має з’явитися перед людиною
+    window.history.pushState({ ...window.history.state, dreamStep: n, dreamFrom: step }, '');
+    show(n);
   };
+  // «Назад» і «До контактів»: якщо туди ж веде й кнопка браузера — повертаємось нею, без зайвих записів в історії
+  const back = (n) => {
+    if (busy.current || leaving.current) return;
+    if (window.history.state?.dreamFrom === n) { leaving.current = true; window.history.back(); return; }
+    window.history.replaceState({ ...window.history.state, dreamStep: n }, '');
+    show(n);
+  };
+  const edit = (n) => { setEditing(true); go(n); };
   const set = (key) => (value) => { setCar((c) => ({ ...c, [key]: value })); if (status === 'failed') setStatus('idle'); };
   const person = (key) => (e) => {
     const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
@@ -139,13 +190,17 @@ function Configurator() {
   };
   const pickMake = (make, own = false) => { setCustom(own); setCar((c) => ({ ...c, make, model: make === c.make ? c.model : '' })); };
   const toggle = (o) => setCar((c) => ({ ...c, options: c.options.includes(o) ? c.options.filter((x) => x !== o) : EXTRAS.filter((x) => x === o || c.options.includes(x)) }));
-  const reset = () => { setCar(EMPTY_CAR); setCustom(false); setWho((w) => ({ ...w, consent: false })); go(0); };
+  const reset = () => {
+    setCar(EMPTY_CAR); setCustom(false);
+    window.history.replaceState({ ...window.history.state, dreamStep: 0, dreamFrom: null }, '');
+    show(0);
+  };
 
   const send = async () => {
     if (busy.current || Date.now() - arrived.current < 700) return;
     const bad = {};
     if (!who.name.trim()) bad.name = 'Вкажіть, як до вас звертатися.';
-    if (!normPhone(who.phone)) bad.phone = 'Вкажіть телефон, наприклад +380501234567.';
+    if (!normPhone(who.phone)) bad.phone = 'Вкажіть телефон, наприклад +380501234567. Іноземний номер — з кодом країни (+48…).';
     if (!who.consent) bad.consent = 'Без цієї згоди ми не можемо прийняти заявку.';
     setErrors(bad);
     const first = Object.keys(bad)[0];
@@ -176,6 +231,7 @@ function Configurator() {
     moved.current = ok;
     setStatus(ok ? 'done' : 'failed');
     if (ok) {
+      setWho((w) => ({ ...w, consent: false })); // щоб після «назад» заявку не надіслали вдруге ненароком
       trackLead('dream', { lead_source_page: 'Зберіть авто мрії' });
       try { sessionStorage.removeItem(SAVE_KEY); } catch { /* сховище недоступне */ }
     }
@@ -183,7 +239,7 @@ function Configurator() {
 
   const submit = (e) => {
     e.preventDefault();
-    if (step < LAST) go(step + 1); else send();
+    if (step === LAST) send(); else if (editing) back(LAST); else go(step + 1);
   };
 
   useEffect(() => {
@@ -193,6 +249,8 @@ function Configurator() {
   const color = COLORS.find(([name]) => name === car.color)?.[1] || ANY_PAINT;
   const brand = BRANDS.find((b) => b.name === car.make);
   const done = status === 'done';
+  const sending = status === 'sending';
+  const loose = !done && TYPING.includes(step);
   const title = headline(car);
 
   return (
@@ -200,10 +258,10 @@ function Configurator() {
       <div className="container">
         <div className={s.head}>
           <h1>Зберіть авто мрії</h1>
-          <p>Шість коротких кроків. Обов’язкові лише ім’я й телефон.</p>
+          <p>Оберіть бажане авто, а менеджер підбере варіанти. Потрібні лише ім’я й телефон.</p>
         </div>
         <div className={s.layout}>
-          <figure className={s.stage} ref={stage}>
+          <figure className={`${s.stage} ${loose ? s.loose : ''}`} ref={stage}>
             <DreamDrawing body={car.body} paint={color} wheels={car.wheels || WHEELS[0]} interior={SEAT[car.interior]} label={`Схема авто: ${title}. Диски: ${car.wheels || 'не важливо'}.`} />
             <figcaption>Схематичний малюнок, не фото конкретного авто</figcaption>
           </figure>
@@ -211,24 +269,27 @@ function Configurator() {
           <div className={s.panel} ref={panel}>
             {done ? (
               <div className={s.done} role="status">
-                <h2 ref={heading} tabIndex={-1}>Дякуємо! Заявку отримано</h2>
-                <p>Менеджер зв’яжеться з вами. Це заявка на підбір, а не замовлення.</p>
-                <Summary car={car} />
+                <h2 ref={heading} tabIndex={-1}>Дякуємо, {who.name.trim()}!</h2>
+                <p>Заявку отримано. {ANSWER[who.method]} на номер {normPhone(who.phone)}. Це заявка на підбір, а не замовлення.</p>
+                <WriteNow car={car} method={who.method} />
+                <h3>Ваш вибір</h3>
+                <Summary car={car} all />
                 <div className={s.actions}>
-                  <button type="button" className="btn btn-fire" onClick={reset}>Зібрати ще одне авто</button>
+                  <button type="button" className="btn" onClick={reset}>Зібрати ще одне</button>
                   <a className="btn" href={`${BASE}/`}>На головну</a>
                 </div>
               </div>
             ) : (
               <form onSubmit={submit} noValidate>
                 <div className={s.top}>
-                  <button type="button" className={s.back} onClick={() => go(step - 1)} disabled={step === 0}>‹ Назад</button>
+                  <button type="button" className={`${s.back} ${step === 0 ? s.gone : ''}`} onClick={() => back(step - 1)} disabled={step === 0 || sending}>‹ Назад</button>
                   <span>Крок {step + 1} з {STEPS.length}</span>
                 </div>
                 <div className={s.dots}>
-                  {STEPS.map((name, i) => <button key={name} type="button" className={i <= step ? s.on : undefined} aria-current={i === step ? 'step' : undefined} aria-label={`Крок ${i + 1}: ${name}`} onClick={() => go(i)} />)}
+                  {STEPS.map((name, i) => <button key={name} type="button" className={i <= step ? s.on : undefined} aria-current={i === step ? 'step' : undefined} aria-label={`Крок ${i + 1}: ${name}`} onClick={() => go(i)} disabled={sending} />)}
                 </div>
                 <h2 ref={heading} tabIndex={-1}>{STEPS[step]}</h2>
+                <fieldset className={s.lock} disabled={sending}>
 
                 {step === 0 && (
                   <div className={s.tiles} role="group" aria-label="Тип кузова">
@@ -326,9 +387,6 @@ function Configurator() {
 
                 {step === LAST && (
                   <>
-                    <Summary car={car} onEdit={go} />
-                    <Pick title="Звідки приганяти" options={SOURCES} value={car.country} onPick={set('country')} any="Порадьте" />
-                    <Pick title="Ваш бюджет (необов’язково)" options={BUDGETS} value={car.budget} onPick={set('budget')} any="Поки не знаю" />
                     <div className={s.group}>
                       <h3><label htmlFor="dream-name">Ім’я</label></h3>
                       <input id="dream-name" className={s.field} type="text" autoComplete="name" placeholder="Ваше ім’я" maxLength={80} value={who.name} onChange={person('name')} aria-invalid={!!errors.name} aria-describedby={errors.name ? 'dream-name-error' : undefined} />
@@ -342,26 +400,37 @@ function Configurator() {
                     <Pick title="Як з вами зв’язатися" options={METHODS} value={who.method} any="" onPick={(method) => setWho((w) => ({ ...w, method }))} />
                     <input className={s.trap} name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={who.website} onChange={person('website')} />
                     <label className={s.consent}>
-                      <input id="dream-consent" type="checkbox" checked={who.consent} onChange={person('consent')} aria-invalid={!!errors.consent} />
+                      <input id="dream-consent" type="checkbox" checked={who.consent} onChange={person('consent')} aria-invalid={!!errors.consent} aria-describedby={errors.consent ? 'dream-consent-error' : undefined} />
                       <span>Погоджуюсь на обробку мого імені й телефону, щоб менеджер зв’язався зі мною щодо цієї заявки</span>
                     </label>
-                    {errors.consent && <p className={s.error} role="alert">{errors.consent}</p>}
+                    {errors.consent && <p className={s.error} id="dream-consent-error" role="alert">{errors.consent}</p>}
                     <p className={s.fine}>Це заявка на підбір, а не замовлення. Менеджер зв’яжеться з вами.</p>
-                    {(status === 'failed' || (status === 'sending' && problem !== null)) && ( // під час повторної спроби блок лишається, щоб сторінка не стрибала
+                    {(status === 'failed' || (sending && problem !== null)) && ( // під час повторної спроби блок лишається, щоб сторінка не стрибала
                       <div className={s.failed} id="dream-failed" role="alert">
                         <b>Не вдалося надіслати заявку</b>
                         <p>{problem || 'Зателефонуйте нам або напишіть — ваш вибір лишився на сторінці.'}</p>
                         <Contacts car={car} />
                       </div>
                     )}
+                    <div className={s.optional}>
+                      <p className={s.optionalTitle}>Необов’язково</p>
+                      <Pick title="Звідки приганяти" options={SOURCES} value={car.country} onPick={set('country')} any="Порадьте" />
+                      <Pick title="Ваш бюджет" options={BUDGETS} value={car.budget} onPick={set('budget')} any="Поки не знаю" />
+                    </div>
+                    <details className={s.review}>
+                      <summary>Ваш вибір: переглянути</summary>
+                      <Summary car={car} onEdit={edit} />
+                    </details>
                   </>
                 )}
+                {step < LAST && !editing && <button type="button" className={s.skip} onClick={() => go(LAST)}>Досить, залишити телефон →</button>}
+                </fieldset>
 
                 <div className={s.bar}>
                   <div className={s.barIn}>
                     <p aria-live="polite">{title}</p>
-                    <button type="submit" className="btn btn-fire" disabled={status === 'sending'}>
-                      {step < LAST ? 'Далі' : status === 'sending' ? 'Надсилаємо…' : 'Надіслати заявку'}
+                    <button type="submit" className="btn btn-fire" disabled={sending}>
+                      {step < LAST ? (editing ? 'До контактів' : 'Далі') : sending ? 'Надсилаємо…' : 'Надіслати заявку'}
                     </button>
                   </div>
                 </div>

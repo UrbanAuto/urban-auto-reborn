@@ -68,7 +68,7 @@ async function tooMany(env, req) {
   if (!env.DB) return false;
   try { return !(await dailyFor(env, 'lead', who, LEADS_DAY)); } catch (e) { console.log('lead limit', e.message); return false; } // база не працює — заявку все одно приймаємо
 }
-const TOO_MANY = { error: 'rate_limited', message: 'Забагато заявок поспіль. Зачекайте хвилину або зателефонуйте нам.' };
+const TOO_MANY = { error: 'rate_limited', message: 'Забагато заявок з вашої мережі. Спробуйте пізніше або зателефонуйте нам.' };
 
 // ---------- Telegram-бот: клієнт натискає кнопку на сайті → відкривається бот → вибір записується в групу ----------
 // Секрет вебхука виводиться з токена, окремої змінної не потрібно

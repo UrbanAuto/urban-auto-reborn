@@ -40,15 +40,19 @@ export function cleanDream(b) {
 
 export function formatDream(d, date = new Date()) {
   const time = date.toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-  const car = summaryRows(d).filter(([, , , v]) => v).map(([, icon, label, v]) => `${icon} ${label}: <b>${esc(v)}</b>`);
+  const empty = !summaryRows(d).some(([, , , v]) => v);
+  const car = summaryRows({ ...d, country: d.country || 'порадити' }).filter(([, , , v]) => v).map(([, icon, label, v]) => `${icon} ${label}: <b>${esc(v)}</b>`);
+  const digits = d.phone.replace(/\D/g, '');
   return [
     '<b>✨ Авто мрії — запит на пошук</b>',
     '',
     `👤 Ім’я: <b>${esc(d.name)}</b>`,
     `📱 Телефон: <b>${esc(d.phone)}</b>`,
     `💬 Як зв’язатися: <b>${esc(d.method)}</b>`,
+    `🔗 Відкрити чат: <a href="https://t.me/+${digits}">Telegram</a> · <a href="https://wa.me/${digits}">WhatsApp</a>`,
     '',
-    ...(car.length ? car : ['Побажань не вказано — потрібна консультація.']),
+    ...(empty ? ['Побажань щодо авто не вказано — потрібна консультація.'] : []),
+    ...car,
     '',
     `<i>Це запит на пошук, не замовлення. Сайт Urban Auto · ${time}</i>`,
   ].join('\n');
@@ -71,7 +75,7 @@ export async function dreamConfig(req, env, { cors, limited, tooMany }) {
   if (body.website) return json({ ok: true }, 200, cors.headers); // honeypot: боту «все добре», але нічого не надсилаємо
 
   const d = cleanDream(body);
-  if (!d.name || !d.phone) return json({ error: 'invalid', message: 'Вкажіть ім’я та коректний телефон.' }, 422, cors.headers);
+  if (!d.name || !d.phone) return json({ error: 'invalid', message: 'Вкажіть ім’я та коректний телефон (іноземний номер — з кодом країни).' }, 422, cors.headers);
   if (!d.consent) return json({ error: 'invalid', message: 'Потрібна згода на обробку персональних даних.' }, 422, cors.headers);
 
   if (await limited(env, req)) return json(tooMany, 429, cors.headers);

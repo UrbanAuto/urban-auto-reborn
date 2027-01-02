@@ -1,5 +1,6 @@
 'use client';
 import { goTo } from '@/lib/scroll';
+import DreamEntry from './DreamEntry';
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
@@ -19,8 +20,8 @@ export default function Hero() {
           <div className="hero-cta hero-intro">
             <button className="btn btn-fire" onClick={() => goTo('order')}>Підібрати авто</button>
             <button className="btn btn-quiet" onClick={() => goTo('calc')}>Порахувати вартість</button>
-            <a className="btn btn-quiet" href={`${BASE}/zibraty-avto/`}>Зберіть авто мрії →</a>
           </div>
+          <DreamEntry />
           <p className="hero-where hero-intro">Ми в США (Флорида), в Україні (Київ) і в Польщі (Варшава)</p>
         </div>
         <figure className="hero-photo">
