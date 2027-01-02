@@ -29,7 +29,7 @@ export default function TechPage({ slug }) {
           <h1 className="h2">{p ? p.h1 : 'Спецтехніка з аукціонів США під замовлення'}</h1>
           <p className="lead">{p ? p.intro : 'Не лише легкові авто: сільгосптехніка, будівельна техніка, вантажівки, а також мотоцикли, човни та автобудинки. Оберіть категорію, щоб побачити актуальні лоти.'}</p>
           {p ? <TechSearch key={p.slug} page={p} /> : <TechCards />}
-          <TechRequest category={p ? p.nav : 'Спецтехніка'} />
+          <TechRequest category={p ? p.nav : 'Спецтехніка'} title={p?.requestTitle} placeholder={p?.requestPlaceholder} />
           <details className="more"><summary>Детальніше</summary>
           {p?.blocks?.map((b) => (
             <section key={b.h}>

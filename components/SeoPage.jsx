@@ -3,6 +3,7 @@ import Motion from './Motion';
 import Header from './Header';
 import Order from './Order';
 import Calculator from './Calculator';
+import TechCatalog from './TechCatalog';
 import { IntentPanel } from './Extras';
 import { Footer } from './Sections';
 import { SEO_PAGES } from '@/lib/seoPages';
@@ -28,6 +29,7 @@ export default function SeoPage({ slug }) {
             <a className="btn" href={`https://t.me/${SITE.telegram}`} target="_blank" rel="noopener noreferrer">Написати в Telegram</a>
           </div>
           {p.intent && <IntentPanel kinds={['onsite', 'transit']} source={p.nav} />}
+          {p.lots && <section className="tech-page"><h2>Живі лоти з аукціонів</h2><TechCatalog queries={p.lots} /></section>}
           <details className="more"><summary>Детальніше</summary>
           {p.blocks.map((b) => (
             <section key={b.h}>

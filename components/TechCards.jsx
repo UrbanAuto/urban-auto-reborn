@@ -6,7 +6,7 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '';
 export default function TechCards() {
   return (
     <ul className="tech-cards">
-      {TECH_PAGES.map((p) => (
+      {TECH_PAGES.filter((p) => !p.noCard).map((p) => (
         <li key={p.slug}>
           <a href={`${BASE}/tehnika/${p.slug}/`}>
             <span className="tech-pic"><img src={`${BASE}/img/tehnika/${p.slug}.jpg`} alt={p.h1} loading="lazy" width="900" height="675" /></span>

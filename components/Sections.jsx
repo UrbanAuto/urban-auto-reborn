@@ -190,6 +190,7 @@ export function Footer() {
             <a href={`${BASE}/tehnika/`}>Уся спецтехніка</a>
             <a href={`${BASE}/tehnika/kombainy/`}>Комбайни з США</a>
             <a href={`${BASE}/tehnika/traktory/`}>Трактори з США</a>
+            <a href={`${BASE}/tehnika/hidrotsykly/`}>Гідроцикли з США</a>
           </nav>
           <div className="footer-col">
             <b>Контакти</b>
