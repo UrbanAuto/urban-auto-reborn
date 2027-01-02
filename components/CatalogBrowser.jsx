@@ -103,7 +103,7 @@ export default function CatalogBrowser() {
     <>
       <form className="searchbar" onSubmit={submit} data-reveal>
         <span className="s-ico">⌕</span>
-        <input type="search" value={LIVE ? qDraft : f.q} onChange={(e) => (LIVE ? setQDraft(e.target.value) : set('q', e.target.value))} placeholder="Пошук: марка, модель, VIN або номер лота…" aria-label="Пошук автомобіля" />
+        <input type="search" value={LIVE ? qDraft : f.q} onChange={(e) => (LIVE ? setQDraft(e.target.value) : set('q', e.target.value))} placeholder="Марка, модель, VIN, лот" aria-label="Пошук автомобіля" />
         {(LIVE ? qDraft : f.q) && <button type="button" className="s-x" onClick={() => { setQDraft(''); set('q', ''); }} aria-label="Очистити">✕</button>}
         {LIVE && <button type="submit" className="btn btn-fire btn-sm" style={{ marginLeft: 8 }}>Шукати</button>}
       </form>

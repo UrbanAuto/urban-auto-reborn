@@ -57,7 +57,7 @@ export default function CarView({ car, onClose, actions, label = 'Авто в д
           {options.map(([group, list]) => (
             <div className="car-opts" key={group}><b>{group}</b><ul>{list.map((o) => <li key={o}>{o}</li>)}</ul></div>
           ))}
-          {actions && <div className="m-actions">{actions}</div>}
+          {actions && <div className="m-actions m-pin">{actions}</div>}
         </div>
       </div>
     </div>,

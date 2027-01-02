@@ -6,6 +6,7 @@ import Icon from './Icon';
 import { SOLD_API } from '@/lib/sold';
 import { MAKES } from '@/lib/carForm';
 import { BRANDS } from '@/lib/brands';
+import { saneKm } from '@/lib/clean';
 
 const fmt = (n) => Number(n).toLocaleString('uk-UA');
 const dateUa = (d) => new Date(d).toLocaleDateString('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -15,7 +16,7 @@ const modelsOf = (make) => (BRANDS.find((b) => b.name === make)?.models || []).m
 
 function Card({ c, onOpen, onAsk }) {
   const specs = [
-    ['route', c.km > 0 ? `${fmt(Math.round(c.km / 1000))} тис. км` : ''], ['clock', c.year],
+    ['route', saneKm(c.km) > 0 ? `${fmt(Math.round(c.km / 1000))} тис. км` : ''], ['clock', c.year],
     ['bolt', c.fuel], ['wrench', c.gear],
     ['box', c.engine], ['car', c.drive && c.drive !== '—' ? `${c.drive} привід` : ''],
   ].filter(([, v]) => v && v !== '—');

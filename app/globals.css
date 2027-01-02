@@ -477,6 +477,12 @@ a.c-card:hover { border-color: rgba(180,72,72,.5); transform: translateY(-4px); 
 .modal-info dl div { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px dashed var(--line-strong); font-size: 14.5px; }
 .modal-info dt { color: var(--muted); } .modal-info dd { text-align: right; font-weight: 600; }
 .m-actions { display: grid; gap: 10px; margin-top: 6px; }
+/* Головна кнопка вікна авто завжди на виду: список характеристик прокручується під нею */
+.m-actions.m-pin { position: sticky; bottom: 0; z-index: 2; margin: -4px -28px -12px; padding: 10px 28px calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--card); }
+.m-actions.m-pin::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 10px; background: linear-gradient(rgba(255,255,255,0), var(--card)); pointer-events: none; }
+.m-actions.m-pin + .m-actions { margin-top: -2px; }
+.modal-info:has(> .m-pin) { padding-bottom: 0; }
+.modal-info:has(> .m-pin)::after { content: ''; flex: none; height: 12px; }
 @media (max-width: 860px) {
   .modal { padding: 0; }
   .modal-box { grid-template-columns: 1fr; max-height: 100svh; height: 100svh; border-radius: 0; border: 0; overflow-y: auto; display: block; }
@@ -501,6 +507,9 @@ a.c-card:hover { border-color: rgba(180,72,72,.5); transform: translateY(-4px); 
 .searchbar input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; font-size: 18px; padding: 15px 0; }
 .searchbar input::-webkit-search-cancel-button, .searchbar input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
 .searchbar .s-x { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--surface-2); cursor: pointer; }
+/* Телефон: підказка в пошуку має вміщатися поряд із кнопкою */
+@media (max-width: 480px) { .searchbar { padding-left: 14px; } .searchbar .s-ico { margin-right: 8px; } .searchbar input { font-size: 16px; } }
+@media (max-width: 374px) { .searchbar .s-ico { display: none; } }
 .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
 .filters select, .filters input { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 11px 14px; outline: 0; font-size: 14px; min-width: 150px; flex: 1 1 150px; max-width: 240px; }
 .filters select option { background: #fff; }
@@ -758,7 +767,10 @@ details.more > .faq { display: grid; grid-template-columns: 1fr; gap: 10px; marg
 .k-request { margin-inline: auto; }
 .k-request h2 { font-family: var(--font-display); font-size: clamp(22px, 3vw, 28px); margin-bottom: 16px; }
 .k-text { margin: 40px auto 0; }
-@media (max-width: 720px) { .k-filters .btn { flex: 1 0 100%; } }
+@media (max-width: 720px) {
+  .k-filters input, .k-filters select { flex: 1 1 calc(50% - 5px); min-width: 0; max-width: none; }
+  .k-filters .btn { flex: 1 0 100%; }
+}
 
 /* ---------- Авто в дорозі та кабінет клієнта ---------- */
 .road-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 26px; }
@@ -862,7 +874,8 @@ details.more > .faq { display: grid; grid-template-columns: 1fr; gap: 10px; marg
 @media (max-width: 700px) { .sold-filter { grid-template-columns: 1fr 1fr; } .sold-filter .btn { grid-column: 1 / -1; } }
 
 /* Лот без ставок: замість «$0» */
-.price b.nobid, .m-price b.nobid { font-size: 15px; font-weight: 700; color: var(--muted); }
+.price b.nobid, .m-price b.nobid { font-size: 15px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+@media (max-width: 480px) { .car-foot .price { flex: none; } }
 
 .since { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
 

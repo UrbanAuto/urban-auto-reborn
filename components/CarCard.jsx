@@ -4,6 +4,7 @@ import CarSvg from './CarSvg';
 import LotRequestModal from './LotRequest';
 import Icon from './Icon';
 import { cardImg } from '@/lib/img';
+import { saneKm } from '@/lib/clean';
 
 const fmt = (n) => n.toLocaleString('uk-UA');
 const FLAG = { usa: '🇺🇸', canada: '🇨🇦', europe: '🇪🇺' };
@@ -23,7 +24,7 @@ export default function CarCard({ c, onOpen, eager = false, first = false }) {
       </div>
       <div className="car-body">
         <h3>{c.make} {c.model}</h3>
-        <div className="car-meta">{c.km > 0 && <span>{fmt(c.km)} км</span>}{[c.fuel, c.engine, c.body].filter((v) => v && v !== '—').map((v) => <span key={v}>{v}</span>)}</div>
+        <div className="car-meta">{saneKm(c.km) > 0 && <span>{fmt(c.km)} км</span>}{[c.fuel, c.engine, c.body].filter((v) => v && v !== '—').map((v) => <span key={v}>{v}</span>)}</div>
         {(c.damage || c.location) && (
           <div className="lot-info">
             {c.damage && <span><Icon name="alert" size={14} />{c.damage}</span>}

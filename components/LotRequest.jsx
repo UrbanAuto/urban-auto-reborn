@@ -61,7 +61,7 @@ export default function LotRequestModal({ car, source, kind = 'manager', onClose
     <div className="modal ask-modal" role="dialog" aria-modal="true" aria-label={cfg.title} onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); }}>
       <div className="ask-box">
         <div className="ask-head">
-          <img className="ask-logo" src={`${BASE}/img/logo.png`} alt="" width="44" height="44" />
+          <img className="ask-logo" src={`${BASE}/img/logo-s.webp`} alt="" width="44" height="44" />
           <div>
             <span className="ask-kind"><Icon name={cfg.icon} size={15} />{cfg.title}</span>
             <b className="ask-car">{car.year} {car.make} {car.model}{car.lot ? ` · ${kind === 'road' ? '' : 'лот '}№ ${car.lot}` : ''}</b>

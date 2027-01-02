@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { contactLink } from '@/lib/contact';
 import { sendIntent, INTENTS } from '@/lib/lead';
 import { SERVICES, BEFORE_AFTER, CASES, CASE_FILTERS, SITE } from '@/lib/data';
@@ -8,14 +8,14 @@ import Icon from './Icon';
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '';
 const fmt = (n) => n.toLocaleString('uk-UA');
 
-function BeforeAfter({ item }) {
+function BeforeAfter({ item, load }) {
   const [v, setV] = useState(50);
   const move = (e) => {
     if (e.buttons !== 1 && e.pointerType === 'mouse') return;
     const r = e.currentTarget.getBoundingClientRect();
     setV(Math.max(1, Math.min(99, ((e.clientX - r.left) / r.width) * 100)));
   };
-  const url = (side) => `url(${BASE}/img/repair/${item.id}-${side}.webp)`;
+  const url = (side) => (load ? `url(${BASE}/img/repair/${item.id}-${side}.webp)` : undefined);
   return (
     <figure className="ba">
       <div className="ba-wrap" style={{ '--split': `${v}%` }} onPointerDown={(e) => { e.currentTarget.setPointerCapture?.(e.pointerId); move(e); }} onPointerMove={move}>
@@ -33,13 +33,22 @@ function BeforeAfter({ item }) {
 export function Repair() {
   const [n, setN] = useState(0);
   const item = BEFORE_AFTER[n];
+  // Великі фото «до/після» вантажимо, коли відвідувач підходить до блоку
+  const [near, setNear] = useState(false);
+  const section = useRef(null);
+  useEffect(() => {
+    if (!window.IntersectionObserver) { setNear(true); return undefined; }
+    const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); seen.disconnect(); } }, { rootMargin: '700px 0px' });
+    seen.observe(section.current);
+    return () => seen.disconnect();
+  }, []);
   return (
-    <section className="section" id="repair">
+    <section className="section" id="repair" ref={section}>
       <div className="container">
         <h2 className="h2" data-reveal>Ремонт: власна команда відповідає за результат</h2>
         <p className="lead" data-reveal>Ремонт під ключ — за бажанням. Його вартість називаємо тільки після оцінки експерта.</p>
         <div className="ba-show">
-          <BeforeAfter key={item.id} item={item} />
+          <BeforeAfter key={item.id} item={item} load={near} />
           <div className="ba-thumbs" aria-label="Приклади ремонту">
             {BEFORE_AFTER.map((b, i) => (
               <button type="button" key={b.id} className={i === n ? 'on' : ''} aria-pressed={i === n} onClick={() => setN(i)}>

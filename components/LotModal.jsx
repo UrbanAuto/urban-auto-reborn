@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import CarSvg from './CarSvg';
 import LotRequestModal from './LotRequest';
 import { trackLot } from '@/lib/analytics';
+import { saneKm } from '@/lib/clean';
 
 const fmt = (n) => n.toLocaleString('uk-UA');
 const FLAG = { usa: '🇺🇸', canada: '🇨🇦', europe: '🇪🇺' };
@@ -55,7 +56,7 @@ export default function LotModal({ car, onClose, priceLabel = 'Поточна с
   };
 
   const rows = [
-    ['Рік', car.year], ['Пробіг', car.km > 0 ? `${fmt(car.km)} км` : null], ['Паливо', car.fuel], ['Двигун', car.engine], ['Кузов', car.body],
+    ['Рік', car.year], ['Пробіг', saneKm(car.km) > 0 ? `${fmt(car.km)} км` : null], ['Паливо', car.fuel], ['Двигун', car.engine], ['Кузов', car.body],
     ['Пошкодження', car.damage], ['Локація', car.location], ['Лот №', car.lot], ['Торги', car.saleDate ? new Date(car.saleDate).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' }) : null],
   ].filter(([, v]) => v && v !== '—');
 
@@ -92,8 +93,10 @@ export default function LotModal({ car, onClose, priceLabel = 'Поточна с
           <h3>{car.year} {car.make} {car.model}</h3>
           <div className="m-price"><small>{priceLabel}</small>{car.bid > 0 ? <b>${fmt(car.bid)}</b> : <b className="nobid">{priceLabel === 'Поточна ставка' ? 'ще немає' : '—'}</b>}</div>
           <dl>{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-          <div className="m-actions">
+          <div className="m-actions m-pin">
             <button className="btn btn-fire" onClick={() => setAsk('manager')}>Зв’язатися з менеджером</button>
+          </div>
+          <div className="m-actions">
             <button className="btn" onClick={() => setAsk('order')}>Замовити цей лот</button>
             <button className="btn" onClick={() => setAsk('calc')}>Розрахувати «під ключ»</button>
           </div>

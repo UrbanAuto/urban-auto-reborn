@@ -60,7 +60,7 @@ function AskModal({ car, onClose }) {
     <div className="modal ask-modal" role="dialog" aria-modal="true" aria-label="Заявка на авто з Китаю" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="ask-box">
         <div className="ask-head">
-          <img className="ask-logo" src={`${BASE}/img/logo.png`} alt="" width="44" height="44" />
+          <img className="ask-logo" src={`${BASE}/img/logo-s.webp`} alt="" width="44" height="44" />
           <div><span className="ask-kind">Авто з Китаю</span><b className="ask-car">{car.title}</b></div>
           <button className="ask-x" onClick={onClose} aria-label="Закрити" type="button">✕</button>
         </div>
@@ -105,7 +105,7 @@ function CarModal({ car, onClose, onAsk }) {
           {!full && <div className="stage-load" style={{ position: 'relative', height: 40 }}><i /></div>}
           {full?.status === 'error' && <div className="vin-msg">{full.error}</div>}
           <dl>{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-          <div className="m-actions"><button className="btn btn-fire" onClick={() => onAsk(c)}>Хочу це авто</button></div>
+          <div className="m-actions m-pin"><button className="btn btn-fire" onClick={() => onAsk(c)}>Хочу це авто</button></div>
           <p className="note">Ціна — за авто в Китаї. Доставку, мито, акциз і ПДВ порахуємо для конкретного авто.</p>
         </div>
       </div>

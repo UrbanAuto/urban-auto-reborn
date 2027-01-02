@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { searchSold } from '@/lib/sold';
 import LotRequestModal from './LotRequest';
 import LotModal from './LotModal';
+import { saneKm } from '@/lib/clean';
 import Icon from './Icon';
 
 const fmt = (n) => n.toLocaleString('uk-UA');
@@ -57,7 +58,7 @@ export default function SoldSearch({ initial = '' }) {
               {d.salePrice == null && d.status && /not sold/i.test(d.status) && <em>не віддали за цю ціну</em>}
             </div>
             <dl>
-              {[['VIN', d.vin], ['Дата продажу', d.soldDate ? dateUa(d.soldDate) : null], ['Локація', d.location], ['Пошкодження', d.damage], ['Пробіг', d.km ? `${fmt(d.km)} км` : null]]
+              {[['VIN', d.vin], ['Дата продажу', d.soldDate ? dateUa(d.soldDate) : null], ['Локація', d.location], ['Пошкодження', d.damage], ['Пробіг', saneKm(d.km) > 0 ? `${fmt(d.km)} км` : null]]
                 .filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
             </dl>
             <div className="m-actions">

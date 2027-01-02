@@ -10,7 +10,7 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '';
 export function Brand({ home = true, onClick }) {
   return (
     <a className="brand" href={home ? '#top' : `${BASE}/`} onClick={onClick} aria-label="Urban Auto">
-      <img className="logo" src={`${BASE}/img/logo.png`} alt="Urban Auto" width="54" height="54" />
+      <img className="logo" src={`${BASE}/img/logo-s.webp`} alt="Urban Auto" width="54" height="54" />
       <span className="brand-text">Urban Auto</span>
     </a>
   );

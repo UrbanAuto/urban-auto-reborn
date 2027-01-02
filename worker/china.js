@@ -5,6 +5,7 @@
 // Безкоштовний тариф: 500 запитів на місяць і 5 за хвилину. Тому запит іде лише на дію відвідувача
 // (добірки за розкладом немає), відповіді кешуються в D1, а лічильник не дає перевищити ліміт.
 import { burst, clientKey, dailyFor } from '../lib/limits.js';
+import { noHan, saneKm, withMake } from '../lib/clean.js';
 
 const API = 'https://api.xapichina.com/v1';
 const RATES = 'https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json';
@@ -118,6 +119,7 @@ const WORDS = [
   ['瑞虎', 'Tiggo'], ['星越', 'Xingyue'], ['博越', 'Boyue'], ['帝豪', 'Emgrand'], ['缤越', 'Coolray'], ['哈弗', 'Haval'], ['坦克', 'Tank'], ['长安', 'Changan'], ['吉利', 'Geely'], ['奇瑞', 'Chery'],
   ['比亚迪', 'BYD'], ['特斯拉', 'Tesla'], ['大众', 'Volkswagen'], ['丰田', 'Toyota'], ['本田', 'Honda'], ['日产', 'Nissan'], ['奥迪', 'Audi'], ['宝马', 'BMW'], ['奔驰', 'Mercedes-Benz'], ['别克', 'Buick'], ['保时捷', 'Porsche'], ['雷克萨斯', 'Lexus'], ['路虎', 'Land Rover'], ['沃尔沃', 'Volvo'],
   ['理想', 'Li Auto'], ['蔚来', 'NIO'], ['小鹏', 'XPeng'], ['极氪', 'Zeekr'], ['领克', 'Lynk & Co'], ['问界', 'AITO'], ['小米', 'Xiaomi'], ['红旗', 'Hongqi'], ['荣威', 'Roewe'], ['名爵', 'MG'],
+  ['林肯', 'Lincoln'], ['凯迪拉克', 'Cadillac'], ['现代', 'Hyundai'], ['起亚', 'Kia'], ['福特', 'Ford'], ['雪佛兰', 'Chevrolet'], ['斯柯达', 'Skoda'], ['三菱', 'Mitsubishi'], ['英菲尼迪', 'Infiniti'], ['讴歌', 'Acura'], ['捷豹', 'Jaguar'], ['斯巴鲁', 'Subaru'], ['标致', 'Peugeot'],
   ['传祺', 'Trumpchi'], ['五菱', 'Wuling'], ['宝骏', 'Baojun'], ['捷途', 'Jetour'], ['星途', 'Exeed'], ['腾势', 'Denza'], ['岚图', 'Voyah'], ['零跑', 'Leapmotor'], ['深蓝', 'Deepal'],
   ['新能源', 'New Energy'], ['后轮驱动版', 'RWD'], ['全轮驱动版', 'AWD'], ['四驱', '4WD'], ['两驱', '2WD'], ['长续航', 'Long Range'], ['高性能版', 'Performance'], ['自动', 'Automatic'], ['手动', 'Manual'],
   ['旗舰', 'Flagship'], ['豪华', 'Luxury'], ['尊贵', 'Premium'], ['舒适', 'Comfort'], ['精英', 'Elite'], ['时尚', 'Style'], ['运动', 'Sport'], ['尊享', 'Premium'], ['智享', ''], ['改款', ''],
@@ -150,10 +152,10 @@ const bigger = (u) => (u ? u.replace('/320x240_0_q87_c42_', '/640x480_0_q87_c42_
 export function mapCar(c, r, make) {
   return {
     id: String(c.id),
-    title: latin(cleanTitle(c.title, make)),
+    title: withMake(latin(cleanTitle(c.title, make)), latin(cleanTitle(c.manufacturer))),
     year: c.year || null,
-    km: Number.isFinite(c.mileage_km) ? c.mileage_km : null,
-    city: c.location || null,
+    km: saneKm(c.mileage_km),
+    city: noHan(c.location) || null,
     url: https(c.source_url),
     priceCny: c.price_cny || null,
     priceUsd: usd(c.price_cny, r),
